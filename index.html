@@ -850,7 +850,7 @@ html body a.card > .tn{display:flex;align-items:center}
   if (API.indexOf("__") >= 0) API = "";
   var ROOT = window.AZT_ROOT || "./";          // đường dẫn tới trang cổng (index.html)
   var SKEY = "azt_s", PKEY = "azt_prog_ts", QKEY = "azt_xpq";
-  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan)$/;
+  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan|azt_600)$/;
   var _set = Storage.prototype.setItem, timer = null, pushing = false, flushing = false;
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
@@ -1728,6 +1728,331 @@ window.AZT_ROADMAP = {
   };
 })();
 </script>
+<script>window.AZT600_V="202612181017";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
+   Dữ liệu chữ: sach600.js (window.AZT600, sinh bởi "AZ TOEIC 600 Vocabulary/tools/web_export.py").
+   Audio: sach600/dNN.json (w từ · e câu ví dụ · c cụm hay gặp · d câu bài D) và sach600/dNN-w.json (chỉ từ, cho game).
+   Đường dẫn: #tu-vung/600 · #tu-vung/600-N (học + bài tập ngày N) · #tu-vung/600-N:bai-tap · #tu-vung/600-on[:N|:all|:sai]
+   Lưu trên máy (đồng bộ tài khoản qua az-auth TRACK): azt_600 = {d:{N:{b:% cao nhất, s, t, at, ok}}, wrong:[từ], k:{từ đã thuộc}}
+   Giao bài & kiểm tra: nộp bài → AZT.xp("V", "a-sachsau-N", điểm/10, 10); game ôn → "a-sachon-N" (N = 0 khi ôn gộp).
+   Máy chủ ghi tab "Sự kiện" + bảng "600 từ · Tiến độ" (1 dòng/học viên, cột Ngày 1–30) để giáo viên kiểm tra. */
+(function () {
+  "use strict";
+  var B = null, CTX = {}, PK = {}, PW = {}, AU = null, PL = null, G = null, actx = null;
+  var PASS = 70, GQ = 15, GSEC = 10;
+  function A() { return window.AZT; }
+  function esc(s) { return A().esc(String(s == null ? "" : s)); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function ymd() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function st() { var s = A().get("azt_600") || {}; s.d = s.d || {}; s.wrong = s.wrong || []; s.k = s.k || {}; return s; }
+  function save(s) { try { localStorage.setItem("azt_600", JSON.stringify(s)); } catch (e) {} }
+  function nn(n) { return ("0" + n).slice(-2); }
+  function DAY(n) { return B && B.days[n - 1]; }
+  function hl(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, "<em>$1</em>"); }
+  function ver() { return window.AZT600_V || ""; }
+  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+  /* ---------- tải dữ liệu ---------- */
+  function data(cb) {
+    if (B) return cb();
+    var sc = document.createElement("script"); sc.src = "sach600.js?v=" + ver();
+    sc.onload = function () { B = window.AZT600; cb(); };
+    sc.onerror = function () { CTX.page('<a href="#tu-vung">Từ vựng</a>', "600 từ TOEIC · 30 ngày", "Chưa tải được dữ liệu. Bạn tải lại trang nhé.", ""); };
+    document.body.appendChild(sc);
+  }
+  function pack(n, words, cb) {
+    var M = words ? PW : PK, f = "sach600/d" + nn(n) + (words ? "-w" : "") + ".json?v=" + ver();
+    if (M[n]) return cb(M[n]);
+    if (!words && PK[n]) return cb(PK[n]);
+    fetch(f).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { M[n] = j; cb(j); }).catch(function () { cb(null); });
+  }
+
+  /* ---------- âm thanh ---------- */
+  function au() { if (!AU) { AU = new Audio(); AU.preload = "auto"; } return AU; }
+  function play(uri, done) {
+    var a = au(); a.onended = null; a.onerror = null;
+    if (!uri) { if (done) setTimeout(done, 10); return; }
+    a.src = uri; a.onended = function () { if (done) done(); }; a.onerror = function () { if (done) done(); };
+    var p = a.play(); if (p && p.catch) p.catch(function () { if (done) done(); });
+  }
+  function stopAudio() { if (PL) { PL.stop = 1; clearTimeout(PL.t); PL = null; } if (AU) { AU.onended = null; try { AU.pause(); } catch (e) {} } $$(".s6-pl .on").forEach(function (b) { b.classList.remove("on"); }); $$(".s6c.now").forEach(function (c) { c.classList.remove("now"); }); }
+  function tone(ok) {
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === "suspended") actx.resume();
+      var now = actx.currentTime, notes = ok ? [660, 880] : [220, 175];
+      notes.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.22);
+        o.connect(g); g.connect(actx.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
+      });
+    } catch (e) {}
+  }
+  /* Ghép lại Track 1/2/3 của sách từ các đoạn: mỗi bước {u: uri, g: giây nghỉ sau, i: chỉ số thẻ đang đọc} */
+  function runList(btn, steps) {
+    var was = btn.classList.contains("on"); stopAudio(); if (was) return;
+    btn.classList.add("on"); var me = PL = { stop: 0, t: null }, k = 0;
+    (function next() {
+      if (me.stop) return;
+      if (k >= steps.length) { stopAudio(); return; }
+      var s = steps[k++];
+      $$(".s6c.now").forEach(function (c) { c.classList.remove("now"); });
+      if (s.i != null) { var c = document.getElementById("s6c" + s.i); if (c) { c.classList.add("now"); if (s.scroll) c.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+      play(s.u, function () { if (!me.stop) me.t = setTimeout(next, (s.g || 0) * 1000); });
+    })();
+  }
+  window.addEventListener("hashchange", function () { stopAudio(); if (G) { clearTimeout(G.t); clearInterval(G.iv); G = null; } });
+
+  /* ---------- tổng quan 30 ngày ---------- */
+  function nextDay(s) { for (var n = 1; n <= 30; n++) { var x = s.d[n]; if (!x || !(x.b >= PASS)) return n; } return 30; }
+  function overview() {
+    var s = st(), done = 0, nx = nextDay(s);
+    for (var n = 1; n <= 30; n++) if (s.d[n] && s.d[n].b >= PASS) done++;
+    var learned = Object.keys(s.d).length;
+    var head = '<div class="toolbar"><a class="btn btn-ghost btn-sm" href="#tu-vung">← Từ vựng</a></div>' +
+      '<div class="s6-top"><div><span class="eyebrow">Sách AZ TOEIC 600 Vocabulary</span><h3>' + done + '/30 ngày đã đạt</h3><div class="bar"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div>' +
+      '<p>Mỗi ngày 20 từ: nghe file đọc (giọng Mỹ, đọc chậm) → học thẻ từ → làm bài tập A–D rồi bấm Nộp bài. Đạt từ ' + PASS + '% là xong ngày; kết quả gửi về tài khoản để giáo viên kiểm tra.</p></div>' +
+      '<div class="s6-go"><a class="btn btn-red" href="#tu-vung/600-' + nx + '">Học Ngày ' + nx + '</a>' +
+      '<a class="btn btn-glass" href="#tu-vung/600-on:all"' + (learned ? "" : ' aria-disabled="true"') + '>Game ôn các ngày đã học</a>' +
+      (s.wrong.length ? '<a class="btn btn-glass" href="#tu-vung/600-on:sai">Ôn ' + s.wrong.length + ' từ hay sai</a>' : "") + '</div></div>';
+    var grid = '<div class="s6-grid">' + B.days.map(function (d) {
+      var x = s.d[d.n], cls = x ? (x.b >= PASS ? " ok" : " try") : "";
+      return '<a class="s6-day' + cls + (d.n === nx ? " cur" : "") + '" href="#tu-vung/600-' + d.n + '"><span class="n">Ngày ' + d.n + '</span><b>' + esc(d.tp) + '</b><span class="r">' + (x ? (x.b >= PASS ? "✓ " : "") + x.b + "%" : "20 từ") + '</span></a>';
+    }).join("") + '</div>';
+    CTX.page('<a href="#tu-vung">Từ vựng</a> / 600 từ', "600 từ TOEIC · 30 ngày", "Học theo đúng sách AZ TOEIC 600 Vocabulary, có file nghe từng từ và từng câu. Giáo viên giao “Ngày N” — bạn học, nộp bài, rồi chơi game ôn lại.", head + grid);
+  }
+
+  /* ---------- 1 ngày: học từ ---------- */
+  function dayPage(n, tab) {
+    var d = DAY(n); if (!d) return overview();
+    var s = st(), x = s.d[n];
+    var tabs = '<div class="tabs s6-tabs"><a class="btn btn-sm ' + (tab ? "btn-ghost" : "btn-teal") + '" href="#tu-vung/600-' + n + '">1 · Học từ</a><a class="btn btn-sm ' + (tab === "bt" ? "btn-teal" : "btn-ghost") + '" href="#tu-vung/600-' + n + ':bai-tap">2 · Bài tập & nộp bài' + (x ? " · " + x.b + "%" : "") + '</a><a class="btn btn-sm btn-ghost" href="#tu-vung/600-on:' + n + '">3 · Game ôn lại</a></div>';
+    var nav = '<div class="toolbar"><a class="btn btn-ghost btn-sm" href="#tu-vung/600">← 30 ngày</a>' + (n > 1 ? '<a class="btn btn-ghost btn-sm" href="#tu-vung/600-' + (n - 1) + (tab ? ":bai-tap" : "") + '">‹ Ngày ' + (n - 1) + '</a>' : "") + (n < 30 ? '<a class="btn btn-ghost btn-sm" href="#tu-vung/600-' + (n + 1) + (tab ? ":bai-tap" : "") + '">Ngày ' + (n + 1) + ' ›</a>' : "") + '</div>';
+    var crumb = '<a href="#tu-vung">Từ vựng</a> / <a href="#tu-vung/600">600 từ</a>';
+    if (tab === "bt") { CTX.page(crumb, "Ngày " + n + " · " + esc(d.tp) + " · Bài tập", "Làm cả 4 phần rồi bấm Nộp bài. Máy chấm ngay, chữa từng câu, kết quả gửi về tài khoản để giáo viên kiểm tra.", nav + tabs + '<div id="s6Ex"><p class="note">Đang tải file nghe…</p></div>'); return pack(n, false, function (pk) { exercises(n, pk); }); }
+    var k = s.k;
+    var pl = '<div class="card s6-pl"><b>File nghe Ngày ' + n + '</b><span>Giọng Mỹ, đọc chậm — nghe và đọc theo.</span><div class="s6-btns">' +
+      '<button class="btn btn-sm btn-ghost" id="s6T1">▶ Track 1 · Học từ</button><button class="btn btn-sm btn-ghost" id="s6T2">▶ Track 2 · Ôn nhanh</button><button class="btn btn-sm btn-ghost" id="s6T3">▶ Track 3 · Nghe & điền</button>' +
+      '<button class="btn btn-sm btn-ghost" id="s6Hide">Che nghĩa để tự nhớ</button></div><div class="s6-hint" id="s6Hint">Track 1: từ → ngừng đọc theo → từ → câu ví dụ · Track 2: từ → ngừng tự nói nghĩa → cụm hay gặp · Bấm lại để dừng.</div></div>';
+    var cards = '<div class="wcards s6-cards">' + d.words.map(function (w, i) {
+      return '<div class="wc s6c" id="s6c' + i + '"><div class="w"><span class="s6-no">' + (i + 1) + '</span><b>' + esc(w.w) + '</b><i>' + esc(w.p) + ' · /' + esc(w.i) + '/</i>' +
+        '<button class="spk" data-s6w="' + i + '" aria-label="Nghe từ ' + esc(w.w) + '">' + SPK + '</button>' + (w.n ? '<span class="wsrc" title="' + esc(w.s) + '">ETS ×' + w.n + '</span>' : "") + '</div>' +
+        '<div class="m">' + esc(w.v) + '</div><div class="s6-co">' + esc(w.c) + '</div>' +
+        '<div class="s"><button class="s6-ex" data-s6e="' + i + '" aria-label="Nghe câu ví dụ">' + SPK + '</button>' + hl(w.x) + '<br><span style="color:var(--ink-3)">' + esc(w.xv) + '</span></div>' +
+        (w.f ? '<div class="s6-f">Họ từ: ' + esc(w.f) + '</div>' : "") + (w.t ? '<div class="s6-t">Mẹo TOEIC: ' + esc(w.t) + '</div>' : "") +
+        '<label class="s6-k"><input type="checkbox" data-s6k="' + esc(w.w) + '"' + (k[w.w] ? " checked" : "") + '> Đã thuộc</label></div>';
+    }).join("") + '</div>';
+    var foot = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><b>Học xong 20 từ?</b><div style="color:var(--ink-2);font-size:14px">Làm bài tập A–D (nối nghĩa · điền từ · Part 5 · nghe & điền) và nộp bài. Đạt từ ' + PASS + '% là xong Ngày ' + n + '.' + (x ? " Điểm cao nhất: " + x.b + "%." : "") + '</div></div><a class="btn btn-red" href="#tu-vung/600-' + n + ':bai-tap">Làm bài tập</a></div></div>';
+    CTX.page(crumb, "Ngày " + n + " · " + esc(d.tp), esc(d.intro), nav + tabs + pl + cards + foot);
+    var ready = function (pk) {
+      if (!pk) { $("#s6Hint").textContent = "Chưa tải được file nghe. Kiểm tra mạng rồi tải lại trang."; return; }
+      $$("[data-s6w]").forEach(function (b) { b.onclick = function () { stopAudio(); play(pk.w[+b.getAttribute("data-s6w")]); }; });
+      $$("[data-s6e]").forEach(function (b) { b.onclick = function () { stopAudio(); play(pk.e[+b.getAttribute("data-s6e")]); }; });
+      $("#s6T1").onclick = function () { var L = []; d.words.forEach(function (w, i) { L.push({ u: pk.w[i], g: 2.5, i: i, scroll: 1 }, { u: pk.w[i], g: 1, i: i }, { u: pk.e[i], g: 3, i: i }); }); runList(this, L); };
+      $("#s6T2").onclick = function () { var L = []; d.words.forEach(function (w, i) { L.push({ u: pk.w[i], g: 3.5, i: i, scroll: 1 }, { u: pk.c[i], g: 1.5, i: i }); }); runList(this, L); };
+      $("#s6T3").onclick = function () { var L = []; pk.d.forEach(function (u) { L.push({ u: u, g: 3 }, { u: u, g: 5 }); }); runList(this, L); };
+    };
+    pack(n, false, ready);
+    $("#s6Hide").onclick = function () { var on = $(".s6-cards").classList.toggle("hide-m"); this.textContent = on ? "Hiện nghĩa" : "Che nghĩa để tự nhớ"; };
+    $$("[data-s6k]").forEach(function (c) { c.onchange = function () { var s2 = st(); if (c.checked) s2.k[c.getAttribute("data-s6k")] = 1; else delete s2.k[c.getAttribute("data-s6k")]; save(s2); }; });
+  }
+
+  /* ---------- 1 ngày: bài tập A–D + nộp bài ---------- */
+  function seeded(arr, seed) { var a = arr.slice(), x = seed; for (var i = a.length - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; var j = Math.floor(x / 233280 * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' -]/g, "").replace(/\s+/g, " ").trim(); }
+  function exercises(n, pk) {
+    var d = DAY(n), box = $("#s6Ex"), W = {}; d.words.forEach(function (w) { W[w.w] = w; });
+    var mv = seeded(d.match.map(function (w) { return W[w].v; }), n * 7 + 3);
+    var bank = seeded(d.fill.map(function (f) { return f[1]; }), n * 11 + 5);
+    var h = '<div class="card s6-sec"><h3>A · Nối từ với nghĩa <small>10 câu</small></h3><div class="s6-a">' + d.match.map(function (w, i) {
+      return '<label class="s6-row" data-q="a' + i + '"><b>' + (i + 1) + '. ' + esc(w) + '</b><select data-a="' + i + '"><option value="">— chọn nghĩa —</option>' + mv.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join("") + '</select><span class="s6-fix"></span></label>';
+    }).join("") + '</div></div>';
+    h += '<div class="card s6-sec"><h3>B · Điền từ vào chỗ trống <small>8 câu · chọn từ trong khung, viết đúng dạng</small></h3><div class="s6-bank">' + bank.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join("") + '</div>' + d.fill.map(function (f, i) {
+      return '<div class="s6-row" data-q="b' + i + '"><span>' + (i + 1) + '. ' + esc(f[0]).replace("___", '<input data-b="' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chỗ trống câu ' + (i + 1) + '">') + '</span><span class="s6-fix"></span></div>';
+    }).join("") + '</div>';
+    h += '<div class="card s6-sec"><h3>C · Part 5 mini <small>6 câu</small></h3>' + d.p5.map(function (q, i) {
+      return '<div class="s6-p5" data-q="c' + i + '"><p>' + (i + 1) + '. ' + esc(q[0]) + '</p><div class="opts">' + q[1].map(function (o, j) { return '<button type="button" class="opt" data-c="' + i + '" data-j="' + j + '"><span class="l">' + "ABCD"[j] + '</span>' + esc(o) + '</button>'; }).join("") + '</div><div class="s6-fix"></div></div>';
+    }).join("") + '</div>';
+    var nb = 0;
+    h += '<div class="card s6-sec"><h3>D · Nghe & điền <small>bấm loa, nghe rồi gõ từ còn thiếu (nghe lại bao nhiêu lần cũng được)</small></h3>' + (pk ? "" : '<p class="note">Chưa tải được file nghe — tải lại trang để làm phần D.</p>') + d.dict.map(function (q, i) {
+      var k = 0, t = esc(q.s).replace(/\[\[(.+?)\]\]/g, function () { return '<input data-d="' + (nb++) + '" data-di="' + i + '" data-dk="' + (k++) + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chỗ trống">'; });
+      return '<div class="s6-row" data-q="d' + i + '"><button type="button" class="spk" data-s6d="' + i + '" aria-label="Nghe câu ' + (i + 1) + '">' + SPK + '</button><span>' + (i + 1) + '. ' + t + '</span><span class="s6-fix"></span></div>';
+    }).join("") + '</div>';
+    var total = 10 + d.fill.length + d.p5.length + nb;
+    h += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><b>Nộp bài Ngày ' + n + '</b><div style="color:var(--ink-2);font-size:14px">' + total + ' câu. Câu bỏ trống tính sai. Đạt từ ' + PASS + '% là xong ngày.</div></div><button class="btn btn-red" id="s6Sub">Nộp bài</button></div><div id="s6Res" style="margin-top:14px"></div></div>';
+    box.innerHTML = h;
+    var C = {};
+    $$("[data-c]", box).forEach(function (b) { b.onclick = function () { if (box.classList.contains("graded")) return; var i = b.getAttribute("data-c"); C[i] = +b.getAttribute("data-j"); $$('[data-c="' + i + '"]', box).forEach(function (x) { x.classList.toggle("sel", x === b); }); }; });
+    $$("[data-s6d]", box).forEach(function (b) { b.onclick = function () { stopAudio(); if (pk) play(pk.d[+b.getAttribute("data-s6d")]); }; });
+    $("#s6Sub").onclick = function () {
+      var miss = $$("select[data-a]", box).filter(function (x) { return !x.value; }).length + $$("input[data-b],input[data-d]", box).filter(function (x) { return !x.value.trim(); }).length + (d.p5.length - Object.keys(C).length);
+      if (miss && !box.classList.contains("graded") && !confirm("Còn " + miss + " câu chưa làm. Vẫn nộp bài?")) return;
+      grade();
+    };
+    function mark(el, ok, fix) { el.classList.add(ok ? "s6-ok" : "s6-no"); var f = $(".s6-fix", el); if (f) f.innerHTML = ok ? "✓" : "→ " + fix; }
+    function grade() {
+      box.classList.add("graded"); $$(".s6-ok,.s6-no", box).forEach(function (e) { e.classList.remove("s6-ok", "s6-no"); });
+      var sc = 0, sec = { A: 0, B: 0, C: 0, D: 0 }, wrongW = [];
+      d.match.forEach(function (w, i) { var sel = $('select[data-a="' + i + '"]', box), ok = sel.value === W[w].v; sel.disabled = true; if (ok) { sc++; sec.A++; } else wrongW.push(w); mark(sel.closest(".s6-row"), ok, esc(W[w].v)); });
+      d.fill.forEach(function (f, i) { var inp = $('input[data-b="' + i + '"]', box), ok = norm(inp.value) === norm(f[1]); inp.disabled = true; if (ok) { sc++; sec.B++; } else wrongW.push(f[1]); mark(inp.closest(".s6-row"), ok, "<b>" + esc(f[1]) + "</b>"); });
+      d.p5.forEach(function (q, i) { var ok = C[i] === q[2]; if (ok) { sc++; sec.C++; } $$('[data-c="' + i + '"]', box).forEach(function (x, j) { x.disabled = true; if (j === q[2]) x.classList.add("right"); else if (j === C[i]) x.classList.add("wrong"); }); var el = $('[data-q="c' + i + '"]', box); el.classList.add(ok ? "s6-ok" : "s6-no"); $(".s6-fix", el).innerHTML = '<div class="expl"><b>' + (ok ? "Chính xác. " : "Đáp án " + "ABCD"[q[2]] + ". ") + '</b>' + esc(q[3]) + '</div>'; });
+      d.dict.forEach(function (q, i) { var ok = true, ans = []; $$('input[data-di="' + i + '"]', box).forEach(function (inp) { var a = q.a[+inp.getAttribute("data-dk")]; inp.disabled = true; ans.push(a); if (norm(inp.value) === norm(a)) { sc++; sec.D++; inp.classList.add("ok"); } else { ok = false; inp.classList.add("bad"); wrongW.push(a); } }); mark($('[data-q="d' + i + '"]', box), ok, "<b>" + esc(ans.join(" · ")) + "</b>"); });
+      var pct = Math.round(sc / total * 100), s = st(), x = s.d[n] || {}, best = Math.max(x.b || 0, pct);
+      s.d[n] = { b: best, s: pct >= (x.b || 0) ? sc : x.s, t: total, at: ymd() };
+      var known = {}; d.words.forEach(function (w) { known[w.w] = 1; });
+      wrongW.forEach(function (w) { if (known[w] && s.wrong.indexOf(w) < 0) s.wrong.push(w); }); s.wrong = s.wrong.slice(-120);
+      save(s);
+      A().xp("V", "a-sachsau-" + n, Math.round(pct / 10), 10); if (CTX.markDay) CTX.markDay("v");
+      var who = A().session() || {}, msg = "600 từ TOEIC · Ngày " + n + " (" + d.tp + ") · " + sc + "/" + total + " câu = " + pct + "% · A " + sec.A + "/10 · B " + sec.B + "/" + d.fill.length + " · C " + sec.C + "/" + d.p5.length + " · D " + sec.D + "/" + nb + " · " + (who.name || "") + " " + (who.phone || "") + " · " + ymd();
+      $("#s6Res").innerHTML = '<div class="trial-res"><div class="big">' + pct + '%</div><p>' + sc + '/' + total + ' câu · A ' + sec.A + '/10 · B ' + sec.B + '/' + d.fill.length + ' · C ' + sec.C + '/' + d.p5.length + ' · D ' + sec.D + '/' + nb + '<br>' +
+        (pct >= PASS ? "Xong Ngày " + n + ". Kết quả đã gửi về tài khoản — giáo viên xem được. Chơi game ôn lại để nhớ lâu." : "Chưa đạt " + PASS + "%. Xem lại chỗ sai (tô đỏ) và nghe lại Track 1 rồi làm lại nhé.") + '</p>' +
+        '<a class="btn btn-red" href="#tu-vung/600-on:' + n + '">Game ôn Ngày ' + n + '</a> ' + (pct >= PASS && n < 30 ? '<a class="btn btn-glass" href="#tu-vung/600-' + (n + 1) + '">Ngày ' + (n + 1) + ' ›</a> ' : "") +
+        '<button class="btn btn-glass" id="s6Copy">Chép kết quả gửi giáo viên</button> <button class="btn btn-glass" id="s6Again">Làm lại</button></div>';
+      $("#s6Copy").onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { b.textContent = "Đã chép — dán vào nhóm Zalo lớp"; }).catch(function () { prompt("Chép dòng này gửi giáo viên:", msg); }); };
+      $("#s6Again").onclick = function () { exercises(n, pk); window.scrollTo({ top: box.offsetTop - 20 }); };
+      $("#s6Sub").style.display = "none";
+      $("#s6Res").scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+
+  /* ---------- game ôn lại ---------- */
+  function gameSetup(arg) {
+    var s = st(), learned = Object.keys(s.d).map(Number).sort(function (a, b) { return a - b; });
+    var scope = arg === "sai" ? "sai" : arg === "all" ? "all" : (+arg >= 1 && +arg <= 30 ? +arg : (learned[learned.length - 1] || 1));
+    var opts = '<option value="all"' + (scope === "all" ? " selected" : "") + '>Gộp các ngày đã học (' + (learned.length || 0) + ' ngày)</option>' + (s.wrong.length ? '<option value="sai"' + (scope === "sai" ? " selected" : "") + '>' + s.wrong.length + ' từ hay sai</option>' : "") +
+      B.days.map(function (d) { return '<option value="' + d.n + '"' + (scope === d.n ? " selected" : "") + '>Ngày ' + d.n + ' · ' + esc(d.tp) + (s.d[d.n] ? " ✓" : "") + '</option>'; }).join("");
+    var body = '<div class="toolbar"><a class="btn btn-ghost btn-sm" href="#tu-vung/600">← 30 ngày</a></div><div class="card s6-gs"><h3>Game ôn từ vựng 600</h3>' +
+      '<p style="color:var(--ink-2)">' + GQ + ' câu trộn 4 kiểu: <b>nghe từ chọn đúng từ</b> · từ → nghĩa · nghĩa → từ · điền vào câu ví dụ. ' + GSEC + ' giây mỗi câu, trả lời nhanh và đúng liên tiếp được cộng combo. Câu sai được chữa cuối lượt và vào danh sách “từ hay sai”.</p>' +
+      '<label class="fld"><span>Ôn phần nào</span><select id="s6Scope">' + opts + '</select></label><div id="s6GMsg" class="note"></div><button class="btn btn-red" id="s6Go" style="margin-top:12px">Bắt đầu</button></div><div id="s6G"></div>';
+    CTX.page('<a href="#tu-vung">Từ vựng</a> / <a href="#tu-vung/600">600 từ</a>', "Game ôn lại", "Nghe giọng đọc của sách và trả lời thật nhanh. Nên chơi lại sau 1, 3 và 7 ngày để nhớ lâu.", body);
+    $("#s6Go").onclick = function () { start($("#s6Scope").value); };
+  }
+  function pool(scope) {
+    var s = st(), all = []; B.days.forEach(function (d) { d.words.forEach(function (w, i) { all.push({ w: w, n: d.n, i: i }); }); });
+    if (scope === "sai") return all.filter(function (x) { return s.wrong.indexOf(x.w.w) >= 0; });
+    if (scope === "all") { var ds = Object.keys(s.d).map(Number); if (!ds.length) ds = [1]; return all.filter(function (x) { return ds.indexOf(x.n) >= 0; }); }
+    return all.filter(function (x) { return x.n === +scope; });
+  }
+  function start(scope) {
+    var P = pool(scope); if (!P.length) { $("#s6GMsg").textContent = "Chưa có từ nào trong phần này."; return; }
+    var pick = shuffle(P).slice(0, GQ), days = pick.map(function (x) { return x.n; }).filter(function (v, k, a) { return a.indexOf(v) === k; }), left = days.length;
+    $("#s6Go").disabled = true; $("#s6GMsg").textContent = "Đang tải giọng đọc…";
+    days.forEach(function (n) { pack(n, true, function () { if (--left === 0) run(scope, pick, P); }); });
+  }
+  function run(scope, pick, P) {
+    var src = P.length >= 8 ? P : pool("all").concat(P);
+    var kinds = ["listen", "en", "vi", "cloze"];
+    var qs = pick.map(function (x, k) {
+      var kd = kinds[k % 4], key = kd === "en" ? "v" : "w";
+      var oth = shuffle(src.filter(function (y) { return y.w.w !== x.w.w && y.w[key] !== x.w[key]; }));
+      var same = oth.filter(function (y) { return y.w.p === x.w.p; }), o = [], seen = {}; seen[x.w[key]] = 1;
+      same.concat(oth).forEach(function (y) { if (o.length < 3 && !seen[y.w[key]]) { seen[y.w[key]] = 1; o.push(y); } });
+      return { x: x, k: kd, o: shuffle([x].concat(o)).map(function (y) { return { t: y.w[key], ok: y === x }; }) };
+    });
+    qs = shuffle(qs);
+    $(".s6-gs").hidden = true;
+    G = { qs: qs, i: 0, sc: 0, pts: 0, combo: 0, log: [], scope: scope, t: null, iv: null };
+    show(); var gb = $("#s6G"); if (gb) gb.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function wordUri(x) { var p = PW[x.n] || PK[x.n]; return p ? p.w[x.i] : ""; }
+  function show() {
+    var g = G; if (!g) return;
+    if (g.i >= g.qs.length) return finish();
+    var q = g.qs[g.i], w = q.x.w, box = $("#s6G");
+    var prompt = q.k === "listen" ? '<div class="s6-big"><button class="s6-play" id="s6Rep" aria-label="Nghe lại">' + SPK + '</button></div><p class="s6-ask">Nghe và chọn từ bạn vừa nghe</p>'
+      : q.k === "en" ? '<div class="s6-big"><b>' + esc(w.w) + '</b><i>' + esc(w.p) + ' · /' + esc(w.i) + '/</i></div><p class="s6-ask">Nghĩa đúng là gì?</p>'
+      : q.k === "vi" ? '<div class="s6-big"><b style="font-size:24px">' + esc(w.v) + '</b></div><p class="s6-ask">Từ tiếng Anh nào?</p>'
+      : '<div class="s6-big s6-cl">' + esc(w.x).replace(/\[\[(.+?)\]\]/, '<span class="blank"></span>').replace(/\[\[(.+?)\]\]/g, "$1") + '</div><p class="s6-ask">' + esc(w.xv) + '</p>';
+    box.innerHTML = '<div class="card s6-q"><div class="q-h"><span>Câu ' + (g.i + 1) + '/' + g.qs.length + ' · Ngày ' + q.x.n + '</span><span>' + g.pts + ' điểm' + (g.combo >= 2 ? ' · combo ×' + g.combo : "") + '</span></div><div class="s6-timer"><i id="s6Tm"></i></div>' + prompt +
+      '<div class="opts">' + q.o.map(function (o, j) { return '<button class="opt" data-g="' + j + '"><span class="l">' + (j + 1) + '</span>' + esc(o.t) + '</button>'; }).join("") + '</div><div id="s6Fb"></div><button class="btn btn-ghost btn-sm" id="s6Quit" style="margin-top:12px">Dừng và xem kết quả</button></div>';
+    $$("[data-g]", box).forEach(function (b) { b.onclick = function () { choose(+b.getAttribute("data-g")); }; });
+    $("#s6Quit").onclick = function () { g.qs = g.qs.slice(0, g.i); finish(); };
+    if (q.k === "listen") { play(wordUri(q.x)); $("#s6Rep").onclick = function () { play(wordUri(q.x)); }; }
+    var t0 = Date.now(), dur = GSEC * 1000 + (q.k === "cloze" ? 4000 : 0);
+    g.t0 = t0; g.dur = dur;
+    g.iv = setInterval(function () { var p = Math.max(0, 1 - (Date.now() - t0) / dur), el = $("#s6Tm"); if (el) el.style.width = (p * 100) + "%"; }, 100);
+    g.t = setTimeout(function () { choose(-1); }, dur);
+  }
+  function choose(j) {
+    var g = G; if (!g || g.lock) return; g.lock = 1; clearTimeout(g.t); clearInterval(g.iv);
+    var q = g.qs[g.i], ok = j >= 0 && q.o[j].ok, w = q.x.w, box = $("#s6G");
+    $$("[data-g]", box).forEach(function (b, k) { b.disabled = true; if (q.o[k].ok) b.classList.add("right"); else if (k === j) b.classList.add("wrong"); });
+    if (ok) { g.sc++; g.combo++; g.pts += 10 + Math.round(10 * Math.max(0, 1 - (Date.now() - g.t0) / g.dur)) + (g.combo >= 3 ? 5 : 0); } else g.combo = 0;
+    tone(ok); g.log.push({ x: q.x, ok: ok });
+    $("#s6Fb").innerHTML = '<div class="expl"><b>' + (ok ? "Chính xác! " : j < 0 ? "Hết giờ. " : "Chưa đúng. ") + '</b>' + esc(w.w) + ' (' + esc(w.p) + ') — ' + esc(w.v) + '</div>';
+    if (q.k !== "listen") play(wordUri(q.x));
+    setTimeout(function () { if (G !== g) return; g.lock = 0; g.i++; show(); }, ok ? 1300 : 2600);
+  }
+  function finish() {
+    var g = G; if (!g) return; clearTimeout(g.t); clearInterval(g.iv);
+    var n = g.log.length, bad = g.log.filter(function (l) { return !l.ok; }), s = st();
+    g.log.forEach(function (l) { var k = s.wrong.indexOf(l.x.w.w); if (!l.ok && k < 0) s.wrong.push(l.x.w.w); if (l.ok && g.scope === "sai" && k >= 0) s.wrong.splice(k, 1); });
+    s.wrong = s.wrong.slice(-120); s.g = (s.g || 0) + 1; save(s);
+    if (n) { A().xp("V", "a-sachon-" + (/^\d+$/.test(String(g.scope)) ? g.scope : 0), Math.round(g.sc / n * 10), 10); if (CTX.markDay) CTX.markDay("v"); }
+    var box = $("#s6G");
+    box.innerHTML = '<div class="trial-res"><div class="big">' + g.sc + '/' + n + '</div><p>' + g.pts + ' điểm' + (bad.length ? " · " + bad.length + " từ cần ôn lại (đã thêm vào danh sách từ hay sai)" : " · đúng hết, tuyệt vời!") + '</p>' +
+      (bad.length ? '<button class="btn btn-red" id="s6Retry">Chơi lại các câu sai</button> ' : "") + '<button class="btn btn-glass" id="s6Again">Lượt mới</button> <a class="btn btn-glass" href="#tu-vung/600">30 ngày</a></div>' +
+      '<div class="s6-list">' + g.log.map(function (l) { var w = l.x.w; return '<div class="' + (l.ok ? "ok" : "no") + '"><button class="spk" data-gl="' + l.x.n + '-' + l.x.i + '" aria-label="Nghe">' + SPK + '</button><b>' + esc(w.w) + '</b> <i>/' + esc(w.i) + '/</i> — ' + esc(w.v) + '<span>' + (l.ok ? "✓" : "✗") + '</span></div>'; }).join("") + '</div>';
+    $$("[data-gl]", box).forEach(function (b) { b.onclick = function () { var p = b.getAttribute("data-gl").split("-"); play(wordUri({ n: +p[0], i: +p[1] })); }; });
+    if ($("#s6Retry")) $("#s6Retry").onclick = function () { var P = bad.map(function (l) { return l.x; }); G = null; run(g.scope, P, pool(g.scope).length >= 8 ? pool(g.scope) : pool("all")); };
+    $("#s6Again").onclick = function () { G = null; start(String(g.scope)); };
+    G = null;
+  }
+  document.addEventListener("keydown", function (e) { if (!G || G.lock || /input|select|textarea/i.test(e.target.tagName)) return; var k = +e.key; if (k >= 1 && k <= 4) { var b = $('[data-g="' + (k - 1) + '"]'); if (b) b.click(); } });
+
+  var CSS = [
+    ".s6-top{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;background:var(--navy);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px}",
+    ".s6-top h3{font-family:var(--fd);font-size:28px;margin:6px 0 10px}.s6-top p{color:rgba(255,255,255,.75);max-width:560px;margin:10px 0 0;font-size:14.5px}.s6-top .eyebrow{color:var(--teal-glow)}",
+    ".s6-top .bar{height:8px;background:rgba(255,255,255,.14);border-radius:9px;max-width:420px}.s6-top .bar i{display:block;height:100%;background:var(--teal-glow);border-radius:9px}",
+    ".s6-go{display:flex;gap:8px;flex-wrap:wrap}",
+    ".s6-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}",
+    ".s6-day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;transition:border-color .15s}",
+    ".s6-day:hover{border-color:var(--teal)}.s6-day .n{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}.s6-day b{font-size:14.5px;line-height:1.3}.s6-day .r{font-size:12.5px;color:var(--ink-3);margin-top:auto}",
+    ".s6-day.ok{background:var(--ok-soft);border-color:#BFE3CB}.s6-day.ok .r{color:var(--ok);font-weight:700}.s6-day.try .r{color:var(--warn);font-weight:700}.s6-day.cur{box-shadow:0 0 0 2px var(--teal)}",
+    ".s6-pl{margin-bottom:14px}.s6-pl>span{color:var(--ink-3);font-size:13.5px;margin-left:8px}.s6-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.s6-pl .on{background:var(--navy);color:#fff;border-color:var(--navy)}.s6-hint{font-size:12.5px;color:var(--ink-3);margin-top:8px}",
+    ".s6c{position:relative;transition:box-shadow .2s,border-color .2s}.s6c.now{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-glow)}.s6-no{font-size:12px;font-weight:800;color:var(--ink-3)}",
+    ".s6-co{font-size:13px;color:var(--ink-2);font-style:italic;margin:-4px 0 8px}.s6-f,.s6-t{font-size:12.5px;color:var(--ink-3);margin-top:6px}.s6-t{color:var(--teal-d)}",
+    ".s6-ex{border:0;background:var(--bg-2);border-radius:6px;width:24px;height:24px;display:inline-grid;place-items:center;vertical-align:-6px;margin-right:6px;color:var(--ink-2)}.s6-ex svg{width:14px;height:14px}",
+    ".s6-k{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3);margin-top:8px;cursor:pointer}",
+    ".s6-cards.hide-m .s6-co,.s6-cards.hide-m .s6-f{filter:blur(6px)}.s6-cards.hide-m .wc:hover .s6-co,.s6-cards.hide-m .wc:hover .s6-f{filter:none}",
+    ".s6-sec{margin-bottom:14px}.s6-sec h3{font-size:18px;margin:0 0 12px}.s6-sec h3 small{font-weight:500;color:var(--ink-3);font-size:13px;margin-left:6px}",
+    ".s6-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;border:1px solid transparent;margin-bottom:4px;line-height:1.9}",
+    ".s6-row b{min-width:150px}.s6-row select{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;font:inherit;font-size:14.5px;background:#fff}",
+    ".s6-row input,.s6-p5 input{border:0;border-bottom:2px solid var(--teal);background:var(--teal-soft);padding:2px 6px;font:inherit;font-size:15px;width:140px;border-radius:4px 4px 0 0}",
+    ".s6-row input.ok{border-color:var(--ok);background:var(--ok-soft)}.s6-row input.bad{border-color:var(--red);background:var(--red-soft)}",
+    ".s6-fix{font-size:13.5px;color:var(--red);margin-left:auto}.s6-ok .s6-fix{color:var(--ok);font-weight:800}.s6-p5 .s6-fix{margin:0;color:inherit}",
+    ".s6-row.s6-ok{background:var(--ok-soft);border-color:#BFE3CB}.s6-row.s6-no{background:var(--red-soft);border-color:#F6C9CE}",
+    ".s6-bank{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed var(--teal);border-radius:10px;margin-bottom:10px}.s6-bank span{background:var(--teal-soft);border-radius:999px;padding:3px 11px;font-weight:700;font-size:13.5px;color:var(--teal-d)}",
+    ".s6-p5{padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}.s6-p5 p{margin:0 0 8px;font-size:15.5px}.s6-p5 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}",
+    ".s6-gs .fld{display:block;max-width:420px}.s6-gs select{width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;font:inherit;font-size:15px;background:#fff;margin-top:6px}",
+    ".s6-q .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.s6-timer{height:6px;background:var(--bg-2);border-radius:6px;margin-bottom:16px;overflow:hidden}.s6-timer i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--teal));transition:width .1s linear}",
+    ".s6-big{text-align:center;margin:8px 0 6px}.s6-big b{display:block;font-family:var(--fd);font-size:34px}.s6-big i{font-style:normal;color:var(--ink-3)}.s6-cl{font-size:19px;line-height:1.6;text-align:left}.s6-cl .blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--teal)}",
+    ".s6-ask{text-align:center;color:var(--ink-2);margin:0 0 14px}.s6-cl+.s6-ask{text-align:left;font-size:13.5px;color:var(--ink-3)}",
+    ".s6-play{width:76px;height:76px;border-radius:50%;border:0;background:var(--navy);color:var(--teal-glow);display:inline-grid;place-items:center;cursor:pointer}.s6-play svg{width:34px;height:34px}",
+    ".s6-list{margin-top:14px;display:grid;gap:6px}.s6-list div{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px}.s6-list .spk{margin:0}.s6-list span{margin-left:auto;font-weight:800}.s6-list .ok span{color:var(--ok)}.s6-list .no{border-color:#F6C9CE}.s6-list .no span{color:var(--red)}",
+    "@media(max-width:600px){.s6-row b{min-width:0;width:100%}.s6-row select{min-width:0;width:100%}.s6-fix{margin-left:0}}"
+  ].join("\n");
+  function css() { if (!document.getElementById("s6Css")) { var s = document.createElement("style"); s.id = "s6Css"; s.textContent = CSS; document.head.appendChild(s); } }
+
+  window.AZT600UI = {
+    /* arg: "600" | "600-N" | "600-N:bai-tap" | "600-on" | "600-on:N|all|sai" */
+    open: function (arg, ctx) {
+      CTX = ctx || CTX; css(); stopAudio();
+      data(function () {
+        var m;
+        if ((m = /^600-on(?::(\w+))?$/.exec(arg))) return gameSetup(m[1] || "");
+        if ((m = /^600-(\d{1,2})(:bai-tap)?$/.exec(arg))) return dayPage(+m[1], m[2] ? "bt" : "");
+        overview();
+      });
+    },
+    card: function () {
+      var s = A().get("azt_600") || { d: {} }, d = s.d || {}, done = Object.keys(d).filter(function (k) { return d[k].b >= PASS; }).length;
+      return '<a class="vt s6-entry" href="#tu-vung/600"><b>600 từ TOEIC · 30 ngày (sách + file nghe)</b><span style="display:block;color:var(--ink-2);margin:2px 0 6px">Học theo sách AZ TOEIC 600 Vocabulary: 20 từ/ngày, nghe giọng đọc, bài tập A–D nộp cho giáo viên, game ôn lại.</span><span>' + done + '/30 ngày đã đạt</span><div class="bar"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div></a>';
+    }
+  };
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -1853,9 +2178,11 @@ function renderToday(){
   var mt = M.reduce(function(a,p){ return a.concat(p.types.filter(function(x){ return r.parts.indexOf(p.part) >= 0; }).map(function(x){ return {p:p.part,t:x}; })); }, []);
   var mdone = AZT.get("azt_method") || {}, mnext = mt.filter(function(x){ return !mdone[x.t.id]; })[0] || mt[0];
   var dt = doneToday();
+  var s600 = (function(){ var d = (AZT.get("azt_600") || {}).d || {}; if(!Object.keys(d).length) return 0; for(var n = 1; n <= 30; n++) if(!(d[n] && d[n].b >= 70)) return n; return 0; })();
   var tasks = [
     {ic:"target", b:"Phương pháp: " + mnext.t.name, s:"Part " + mnext.p + " · 3 bước + bài ví dụ · 5 phút", h:"#phuong-phap/" + mnext.t.id, d:dt.m},
     {ic:"book", b:"Ngữ pháp: " + gname, s: gTried ? "Làm lại để đạt từ 70% rồi chuyển chủ đề · 10 phút" : "Lý thuyết ngắn + bài luyện · 10 phút", h:"ngu-phap/#/topic/" + gt, d:dt.g},
+    s600 ? {ic:"cards", b:"600 từ TOEIC · Ngày " + s600 + ": " + ((window.AZT600_TP || [])[s600 - 1] || ""), s:"20 từ + file nghe + bài tập nộp giáo viên · 20 phút", h:"#tu-vung/600-" + s600, d:dt.v} :
     rv ? {ic:"cards", b:"Ôn từ vựng: " + rv.name, s:"Ôn lại sau " + rv.gap + " ngày để nhớ lâu · làm lại bài kiểm tra · 5 phút", h:"#tu-vung/" + rv.id, d:dt.v}
        : {ic:"cards", b:"Từ vựng: " + vs.name, s:"10 từ + kiểm tra nhanh · 5 phút", h:"#tu-vung/" + vs.id, d:dt.v},
     st === "600-800" ? {ic:"test", b:"Full test ETS 2026 Test " + nextTest, s: testDone + "/5 đề đã làm full · 120 phút, chấm /990 · mỗi tuần 1 đề", h:"de-thi.html#/test/ets2026-test" + nextTest + "/intro-full", d:dt.t}
@@ -2110,7 +2437,7 @@ function exHtml(ex, k){
     '<div class="opts' + (ex.options.join("").length > 90 ? " one" : "") + '">' + ex.options.map(function(o, j){ return '<button class="opt" data-ex="' + id + '" data-o="' + j + '"><span class="l">' + "ABCD"[j] + '</span>' + esc(o) + '</button>'; }).join("") + '</div><div class="ex-res"></div></div>';
 }
 var EXMAP = {}, RX = null;
-function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202611200914"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
+function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612181017"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
 function rxHtml(ex, k){
   var id = "rx-" + k, h = '<div class="q rq" id="' + id + '"><div class="q-h"><span class="src">Đề thật · ' + esc(ex.src) + '</span>' + (ex.group ? '<span>' + esc(ex.group) + '</span>' : "") + '</div>';
   if(ex.passages) h += ex.passages.map(function(p){ var t = esc(p.text).replace(/\{\{(\d+)\}\}/g, function(_, n){ return '<span class="bl' + (+n === ex.blank ? " me" : "") + '">(' + n + ')</span>'; }); return '<div class="pas">' + (p.title ? "<h4>" + esc(p.title) + "</h4>" : "") + t + '</div>'; }).join("");
@@ -2186,7 +2513,7 @@ function vocab(cb, silent){
   if(!silent){ view.innerHTML = '<div class="vh"><div class="wrap"><h1>Từ vựng TOEIC căn bản</h1><p>Đang tải kho từ…</p></div></div>'; document.body.classList.add("in-view"); }
   if(VWAIT){ VWAIT.push(cb); return; }
   VWAIT = [cb];
-  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202611200914";
+  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612181017";
   sc.onload = function(){ VOC = window.AZT_VOCAB; build(); var w = VWAIT; VWAIT = null; w.forEach(function(f){ f(VOC); }); };
   sc.onerror = function(){ VWAIT = null; var p = view.querySelector(".vh p"); if(p) p.textContent = "Chưa tải được kho từ. Bạn tải lại trang nhé."; };
   document.body.appendChild(sc);
@@ -2225,6 +2552,7 @@ function nextVocabSet(lv, vp){
 }
 function renderVocab(arg){
   if(!AZT.session()) return renderAuth("dang-ky", "#tu-vung" + (arg ? "/" + arg : ""));
+  if(arg && /^600/.test(arg) && window.AZT600UI) return AZT600UI.open(arg, {page:page, markDay:markDay});
   vocab(function(V){
     var vp = vProg();
     if(window.AZTVG) AZTVG.use({page:page, markDay:markDay});
@@ -2233,7 +2561,7 @@ function renderVocab(arg){
     if(arg && V.psets && V.psets[arg]) return renderPartSet(V.psets[arg]);
     var lv = arg === "b" ? "b" : arg === "part" ? "part" : "a";
     var tabs = '<div class="tabs"><a class="btn btn-sm ' + (lv === "a" ? "btn-teal" : "btn-ghost") + '" href="#tu-vung/a">Căn bản · A1–A2</a><a class="btn btn-sm ' + (lv === "b" ? "btn-teal" : "btn-ghost") + '" href="#tu-vung/b">Trung cấp · B1–B2</a>' + (V.byPart && V.byPart.length ? '<a class="btn btn-sm ' + (lv === "part" ? "btn-teal" : "btn-ghost") + '" href="#tu-vung/part">Theo Part 1–7</a>' : "") + '</div>';
-    var top = window.AZTVG ? AZTVG.banner(V) : "";
+    var top = (window.AZT600UI ? '<div class="vgrid" style="grid-template-columns:1fr;margin-bottom:14px">' + AZT600UI.card() + '</div>' : "") + (window.AZTVG ? AZTVG.banner(V) : "");
     if(lv === "part") return renderParts(V, top + tabs);
     var body = top + tabs + '<div class="vgrid">' + V.byLv[lv].map(function(g){
       var d = g.sets.filter(function(s){ return vp[s.id]; }).length;
@@ -2352,7 +2680,7 @@ var TDATA = {};
 function loadTests(ids, cb){
   var need = ids.filter(function(id){ return !(window.AZ_TOEIC_DATA || {})[id]; }), left = need.length;
   if(!left) return cb();
-  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202611200914"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
+  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612181017"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
 }
 function renderWrong(){
   if(!AZT.session()) return renderAuth("dang-nhap", "#so-cau-sai");

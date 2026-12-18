@@ -478,7 +478,7 @@ load(last&&TESTS.includes(last.t)?last.t:TESTS[0]);
   if (API.indexOf("__") >= 0) API = "";
   var ROOT = window.AZT_ROOT || "./";          // đường dẫn tới trang cổng (index.html)
   var SKEY = "azt_s", PKEY = "azt_prog_ts", QKEY = "azt_xpq";
-  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan)$/;
+  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan|azt_600)$/;
   var _set = Storage.prototype.setItem, timer = null, pushing = false, flushing = false;
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }

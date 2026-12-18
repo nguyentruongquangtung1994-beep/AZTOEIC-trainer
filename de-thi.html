@@ -351,22 +351,22 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   <div id="app"></div>
 </div>
 
-<script src="ets2026-test1.js?v=202611200914"></script>
-<script src="ets2026-test2.js?v=202611200914"></script>
-<script src="ets2026-test3.js?v=202611200914"></script>
-<script src="ets2026-test4.js?v=202611200914"></script>
-<script src="ets2026-test5.js?v=202611200914"></script>
-<script src="ets2023-test1.js?v=202611200914"></script>
-<script src="ets2023-test2.js?v=202611200914"></script>
-<script src="ets2023-test3.js?v=202611200914"></script>
-<script src="ets2023-test4.js?v=202611200914"></script>
-<script src="ets2023-test5.js?v=202611200914"></script>
-<script src="ets2024-test1.js?v=202611200914"></script>
-<script src="ets2024-test2.js?v=202611200914"></script>
-<script src="ets2024-test3.js?v=202611200914"></script>
-<script src="ets2024-test4.js?v=202611200914"></script>
-<script src="ets2024-test5.js?v=202611200914"></script>
-<script src="mini30.js?v=202611200914"></script>
+<script src="ets2026-test1.js?v=202612181017"></script>
+<script src="ets2026-test2.js?v=202612181017"></script>
+<script src="ets2026-test3.js?v=202612181017"></script>
+<script src="ets2026-test4.js?v=202612181017"></script>
+<script src="ets2026-test5.js?v=202612181017"></script>
+<script src="ets2023-test1.js?v=202612181017"></script>
+<script src="ets2023-test2.js?v=202612181017"></script>
+<script src="ets2023-test3.js?v=202612181017"></script>
+<script src="ets2023-test4.js?v=202612181017"></script>
+<script src="ets2023-test5.js?v=202612181017"></script>
+<script src="ets2024-test1.js?v=202612181017"></script>
+<script src="ets2024-test2.js?v=202612181017"></script>
+<script src="ets2024-test3.js?v=202612181017"></script>
+<script src="ets2024-test4.js?v=202612181017"></script>
+<script src="ets2024-test5.js?v=202612181017"></script>
+<script src="mini30.js?v=202612181017"></script>
 <script type="text/azt" id="aztMain">
 (function(){
   "use strict";
@@ -572,7 +572,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
     });
     var hero = el("div", "hero-card");
     hero.innerHTML =
-      '<div class="hero-eyebrow">' + ['2026', '2024', '2023'].filter(function(y){ return ids.some(function(i){ return i.indexOf('ets' + y) === 0; }); }).map(function(y){ return 'ETS ' + y; }).join(' + ') + ' · ' + ids.length + ' đề thi thử</div>' +
+      '<div class="hero-eyebrow">' + ['2026', '2024', '2023'].filter(function(y){ return ids.some(function(i){ return i.indexOf('ets' + y) === 0; }); }).map(function(y){ return 'ETS ' + y; }).concat(ids.some(function(i){ return i.indexOf('toeic950') === 0; }) ? ['TOEIC 950'] : []).join(' + ') + ' · ' + ids.length + ' đề thi thử</div>' +
       '<h2>Làm full test — thi thử đúng như thi thật</h2>' +
       '<p class="desc">Mỗi đề 200 câu (Part 1–7), audio Listening tự chạy liên tục, đồng hồ đếm ngược 120 phút. ' +
       'Nộp bài là có ngay điểm quy đổi ước tính /990 và nhận xét điểm mạnh/yếu theo từng Part.</p>' +
@@ -597,9 +597,9 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
     });
     app.appendChild(list);
     if(!(window.AZT && AZT.isClass())){
-      [[2026,[6,7,8,9,10]],[2024,[6, 7, 8, 9]],[2023,[6, 7, 8, 9, 10]]].forEach(function(b){ b[1].forEach(function(n){
+      [["ETS 2026",[6,7,8,9,10]],["ETS 2024",[6, 7, 8, 9]],["ETS 2023",[6, 7, 8, 9, 10]],["TOEIC 950 Vol 2",[]]].forEach(function(b){ b[1].forEach(function(n){
         var row = el("div", "test-row azt-lockrow");
-        row.innerHTML = '<div class="tr-main"><div class="tr-name">Test ' + n + '</div><div class="tr-sub">ETS ' + b[0] + ' · 200 câu · 120 phút</div></div>' +
+        row.innerHTML = '<div class="tr-main"><div class="tr-name">Test ' + n + '</div><div class="tr-sub">' + b[0] + ' · 200 câu · 120 phút</div></div>' +
           '<a class="btn btn-ghost" href="./#hoc-vien">🔒 Học viên lớp</a>';
         list.appendChild(row);
       }); });
@@ -608,17 +608,17 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
       var rows = [].slice.call(list.children), groups = {}, KEY = "azt_ets_open", opened = [];
       try{ opened = JSON.parse(sessionStorage.getItem(KEY) || "[]"); }catch(e){}
       rows.forEach(function(r){
-        var y = (((r.querySelector(".tr-sub") || {}).textContent || "").match(/ETS (\d{4})/) || [])[1] || "Khác";
+        var y = (((r.querySelector(".tr-sub") || {}).textContent || "").split(" · ")[0] || "Khác").trim();
         (groups[y] = groups[y] || []).push(r);
       });
       list.innerHTML = ""; list.classList.add("ets-books");
       var done = function(id){ return Object.keys((STATE && STATE.attempts) || {}).some(function(k){ return k.indexOf(id + "-") === 0 && !/inprogress/.test(k); }); };
-      Object.keys(groups).sort().reverse().forEach(function(y){
+      Object.keys(groups).sort(function(a, b){ var ea = /^ETS/.test(a), eb = /^ETS/.test(b); return ea !== eb ? (ea ? -1 : 1) : (a < b ? 1 : -1); }).forEach(function(y){
         var rs = groups[y], locked = rs.filter(function(r){ return r.classList.contains("azt-lockrow"); }).length;
         var ids = ids_of(rs), nd = ids.filter(done).length;
         var det = document.createElement("details"); det.className = "ets-book";
         if(opened.indexOf(y) >= 0) det.open = true;
-        det.innerHTML = '<summary><div class="eb-main"><div class="eb-name">ETS ' + y + '</div>' +
+        det.innerHTML = '<summary><div class="eb-main"><div class="eb-name">' + y + '</div>' +
           '<div class="eb-sub">' + rs.length + ' đề · 200 câu / đề · 120 phút' + (nd ? ' · đã làm ' + nd + '/' + ids.length : '') + '</div></div>' +
           '<div class="eb-tags">' + (rs.length - locked ? '<span class="eb-tag">' + (rs.length - locked) + ' đề mở</span>' : '') +
           (locked ? '<span class="eb-tag lock">🔒 ' + locked + ' đề lớp</span>' : '') + '<span class="eb-chev">▾</span></div></summary>';
@@ -626,7 +626,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
         rs.forEach(function(r){ box.appendChild(r); });
         det.appendChild(box);
         det.addEventListener("toggle", function(){
-          var o = []; [].slice.call(list.querySelectorAll("details.ets-book")).forEach(function(d){ if(d.open) o.push(d.querySelector(".eb-name").textContent.replace("ETS ", "")); });
+          var o = []; [].slice.call(list.querySelectorAll("details.ets-book")).forEach(function(d){ if(d.open) o.push(d.querySelector(".eb-name").textContent); });
           try{ sessionStorage.setItem(KEY, JSON.stringify(o)); }catch(e){}
         });
         list.appendChild(det);
@@ -1560,7 +1560,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   if (API.indexOf("__") >= 0) API = "";
   var ROOT = window.AZT_ROOT || "./";          // đường dẫn tới trang cổng (index.html)
   var SKEY = "azt_s", PKEY = "azt_prog_ts", QKEY = "azt_xpq";
-  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan)$/;
+  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan|azt_600)$/;
   var _set = Storage.prototype.setItem, timer = null, pushing = false, flushing = false;
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
