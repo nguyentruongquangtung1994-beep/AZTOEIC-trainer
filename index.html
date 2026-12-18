@@ -1728,7 +1728,7 @@ window.AZT_ROADMAP = {
   };
 })();
 </script>
-<script>window.AZT600_V="202612181017";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
+<script>window.AZT600_V="202612181037";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
    Dữ liệu chữ: sach600.js (window.AZT600, sinh bởi "AZ TOEIC 600 Vocabulary/tools/web_export.py").
    Audio: sach600/dNN.json (w từ · e câu ví dụ · c cụm hay gặp · d câu bài D) và sach600/dNN-w.json (chỉ từ, cho game).
    Đường dẫn: #tu-vung/600 · #tu-vung/600-N (học + bài tập ngày N) · #tu-vung/600-N:bai-tap · #tu-vung/600-on[:N|:all|:sai]
@@ -1749,6 +1749,11 @@ window.AZT_ROADMAP = {
   function save(s) { try { localStorage.setItem("azt_600", JSON.stringify(s)); } catch (e) {} }
   function nn(n) { return ("0" + n).slice(-2); }
   function DAY(n) { return B && B.days[n - 1]; }
+  function bold(t, w) {   // tô đậm từ chính (và dạng của nó) trong cụm hay gặp / họ từ — như sách
+    var st = w.indexOf(" ") > 0 ? w : (w.length > 4 ? w.slice(0, Math.max(4, w.length - 2)) : w);
+    st = st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/é/g, "[eé]");
+    return esc(t).replace(new RegExp("\\b(" + st + "[a-zé]*)", "gi"), "<b>$1</b>");
+  }
   function hl(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, "<em>$1</em>"); }
   function ver() { return window.AZT600_V || ""; }
   var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
@@ -1835,17 +1840,22 @@ window.AZT_ROADMAP = {
     var pl = '<div class="card s6-pl"><b>File nghe Ngày ' + n + '</b><span>Giọng Mỹ, đọc chậm — nghe và đọc theo.</span><div class="s6-btns">' +
       '<button class="btn btn-sm btn-ghost" id="s6T1">▶ Track 1 · Học từ</button><button class="btn btn-sm btn-ghost" id="s6T2">▶ Track 2 · Ôn nhanh</button><button class="btn btn-sm btn-ghost" id="s6T3">▶ Track 3 · Nghe & điền</button>' +
       '<button class="btn btn-sm btn-ghost" id="s6Hide">Che nghĩa để tự nhớ</button></div><div class="s6-hint" id="s6Hint">Track 1: từ → ngừng đọc theo → từ → câu ví dụ · Track 2: từ → ngừng tự nói nghĩa → cụm hay gặp · Bấm lại để dừng.</div></div>';
-    var cards = '<div class="wcards s6-cards">' + d.words.map(function (w, i) {
-      return '<div class="wc s6c" id="s6c' + i + '"><div class="w"><span class="s6-no">' + (i + 1) + '</span><b>' + esc(w.w) + '</b><i>' + esc(w.p) + ' · /' + esc(w.i) + '/</i>' +
-        '<button class="spk" data-s6w="' + i + '" aria-label="Nghe từ ' + esc(w.w) + '">' + SPK + '</button>' + (w.n ? '<span class="wsrc" title="' + esc(w.s) + '">ETS ×' + w.n + '</span>' : "") + '</div>' +
-        '<div class="m">' + esc(w.v) + '</div><div class="s6-co">' + esc(w.c) + '</div>' +
-        '<div class="s"><button class="s6-ex" data-s6e="' + i + '" aria-label="Nghe câu ví dụ">' + SPK + '</button>' + hl(w.x) + '<br><span style="color:var(--ink-3)">' + esc(w.xv) + '</span></div>' +
-        (w.f ? '<div class="s6-f">Họ từ: ' + esc(w.f) + '</div>' : "") + (w.t ? '<div class="s6-t">Mẹo TOEIC: ' + esc(w.t) + '</div>' : "") +
+    var cards = '<div class="s6-cards">' + d.words.map(function (w, i) {
+      return '<div class="s6c" id="s6c' + i + '"><div class="s6-hd"><div class="s6-pic" id="s6i' + i + '"><span class="s6-em">' + esc(w.e || "") + '</span></div>' +
+        '<div class="s6-ttl"><div class="s6-l1"><span class="s6-no">' + nn(i + 1) + '</span><b class="s6-w">' + esc(w.w) + '</b><span class="s6-pos">' + esc(w.p) + '</span></div>' +
+        '<div class="s6-l2"><span class="s6-ipa">/' + esc(w.i) + '/</span><button class="spk" data-s6w="' + i + '" aria-label="Nghe từ ' + esc(w.w) + '">' + SPK + '</button>' +
+        (w.n ? '<span class="s6-ets' + (w.n >= 10 ? " hot" : "") + '" title="' + esc(w.s) + '">' + (w.n >= 10 ? "🔥 " : "") + 'ETS ×' + w.n + '</span>' : "") + '</div></div></div>' +
+        '<div class="s6-vn">' + esc(w.v) + '</div>' +
+        '<div class="s6-co"><span class="s6-lb">Cụm</span>' + bold(w.c, w.w) + '</div>' +
+        '<div class="s6-exb"><button class="s6-ex" data-s6e="' + i + '" aria-label="Nghe câu ví dụ">' + SPK + '</button><div><div class="s6-en">' + hl(w.x) + '</div><div class="s6-vi">' + esc(w.xv) + '</div></div></div>' +
+        (w.f ? '<div class="s6-f"><span class="s6-lb s6-lb2">Họ từ</span>' + bold(w.f, w.w) + '</div>' : "") +
+        (w.t ? '<div class="s6-t"><span class="s6-lb s6-lb3">Mẹo TOEIC</span>' + esc(w.t).replace(/“([^”]+)”/g, "“<b>$1</b>”") + '</div>' : "") +
         '<label class="s6-k"><input type="checkbox" data-s6k="' + esc(w.w) + '"' + (k[w.w] ? " checked" : "") + '> Đã thuộc</label></div>';
     }).join("") + '</div>';
     var foot = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><b>Học xong 20 từ?</b><div style="color:var(--ink-2);font-size:14px">Làm bài tập A–D (nối nghĩa · điền từ · Part 5 · nghe & điền) và nộp bài. Đạt từ ' + PASS + '% là xong Ngày ' + n + '.' + (x ? " Điểm cao nhất: " + x.b + "%." : "") + '</div></div><a class="btn btn-red" href="#tu-vung/600-' + n + ':bai-tap">Làm bài tập</a></div></div>';
     CTX.page(crumb, "Ngày " + n + " · " + esc(d.tp), esc(d.intro), nav + tabs + pl + cards + foot);
     var ready = function (pk) {
+      if (pk && pk.i) pk.i.forEach(function (u, i) { var el = document.getElementById("s6i" + i); if (el && u) el.innerHTML = '<img src="' + u + '" alt="">'; });
       if (!pk) { $("#s6Hint").textContent = "Chưa tải được file nghe. Kiểm tra mạng rồi tải lại trang."; return; }
       $$("[data-s6w]").forEach(function (b) { b.onclick = function () { stopAudio(); play(pk.w[+b.getAttribute("data-s6w")]); }; });
       $$("[data-s6e]").forEach(function (b) { b.onclick = function () { stopAudio(); play(pk.e[+b.getAttribute("data-s6e")]); }; });
@@ -1942,10 +1952,12 @@ window.AZT_ROADMAP = {
   }
   function run(scope, pick, P) {
     var src = P.length >= 8 ? P : pool("all").concat(P);
-    var kinds = ["listen", "en", "vi", "cloze"];
+    var kinds = ["listen", "pic", "en", "vi", "cloze"], cnt = {};
+    B.days.forEach(function (d) { d.words.forEach(function (w) { cnt[w.e] = (cnt[w.e] || 0) + 1; }); });
     var qs = pick.map(function (x, k) {
-      var kd = kinds[k % 4], key = kd === "en" ? "v" : "w";
-      var oth = shuffle(src.filter(function (y) { return y.w.w !== x.w.w && y.w[key] !== x.w[key]; }));
+      var kd = kinds[k % 5]; if (kd === "pic" && (!imgOf(x) || cnt[x.w.e] > 1)) kd = "vi";
+      var key = kd === "en" ? "v" : "w";
+      var oth = shuffle(src.filter(function (y) { return y.w.w !== x.w.w && y.w[key] !== x.w[key] && (kd !== "pic" || y.w.e !== x.w.e); }));
       var same = oth.filter(function (y) { return y.w.p === x.w.p; }), o = [], seen = {}; seen[x.w[key]] = 1;
       same.concat(oth).forEach(function (y) { if (o.length < 3 && !seen[y.w[key]]) { seen[y.w[key]] = 1; o.push(y); } });
       return { x: x, k: kd, o: shuffle([x].concat(o)).map(function (y) { return { t: y.w[key], ok: y === x }; }) };
@@ -1955,6 +1967,8 @@ window.AZT_ROADMAP = {
     G = { qs: qs, i: 0, sc: 0, pts: 0, combo: 0, log: [], scope: scope, t: null, iv: null };
     show(); var gb = $("#s6G"); if (gb) gb.scrollIntoView({ block: "start", behavior: "smooth" });
   }
+  function imgOf(x) { var p = PK[x.n] || PW[x.n]; return p && p.i ? p.i[x.i] : ""; }
+  function pic(x, cls) { var u = imgOf(x); return u ? '<img class="' + (cls || "s6-im") + '" src="' + u + '" alt="" loading="lazy">' : '<span class="' + (cls || "s6-im") + ' s6-em">' + esc(x.w.e || "") + '</span>'; }
   function wordUri(x) { var p = PW[x.n] || PK[x.n]; return p ? p.w[x.i] : ""; }
   function show() {
     var g = G; if (!g) return;
@@ -1962,7 +1976,8 @@ window.AZT_ROADMAP = {
     var q = g.qs[g.i], w = q.x.w, box = $("#s6G");
     var prompt = q.k === "listen" ? '<div class="s6-big"><button class="s6-play" id="s6Rep" aria-label="Nghe lại">' + SPK + '</button></div><p class="s6-ask">Nghe và chọn từ bạn vừa nghe</p>'
       : q.k === "en" ? '<div class="s6-big"><b>' + esc(w.w) + '</b><i>' + esc(w.p) + ' · /' + esc(w.i) + '/</i></div><p class="s6-ask">Nghĩa đúng là gì?</p>'
-      : q.k === "vi" ? '<div class="s6-big"><b style="font-size:24px">' + esc(w.v) + '</b></div><p class="s6-ask">Từ tiếng Anh nào?</p>'
+      : q.k === "pic" ? '<div class="s6-big">' + pic(q.x, "s6-gim") + '</div><p class="s6-ask">Nhìn hình — từ nào đúng nhất?</p>'
+      : q.k === "vi" ? '<div class="s6-big">' + pic(q.x, "s6-gim s6-sm") + '<b style="font-size:24px">' + esc(w.v) + '</b></div><p class="s6-ask">Từ tiếng Anh nào?</p>'
       : '<div class="s6-big s6-cl">' + esc(w.x).replace(/\[\[(.+?)\]\]/, '<span class="blank"></span>').replace(/\[\[(.+?)\]\]/g, "$1") + '</div><p class="s6-ask">' + esc(w.xv) + '</p>';
     box.innerHTML = '<div class="card s6-q"><div class="q-h"><span>Câu ' + (g.i + 1) + '/' + g.qs.length + ' · Ngày ' + q.x.n + '</span><span>' + g.pts + ' điểm' + (g.combo >= 2 ? ' · combo ×' + g.combo : "") + '</span></div><div class="s6-timer"><i id="s6Tm"></i></div>' + prompt +
       '<div class="opts">' + q.o.map(function (o, j) { return '<button class="opt" data-g="' + j + '"><span class="l">' + (j + 1) + '</span>' + esc(o.t) + '</button>'; }).join("") + '</div><div id="s6Fb"></div><button class="btn btn-ghost btn-sm" id="s6Quit" style="margin-top:12px">Dừng và xem kết quả</button></div>';
@@ -1980,7 +1995,7 @@ window.AZT_ROADMAP = {
     $$("[data-g]", box).forEach(function (b, k) { b.disabled = true; if (q.o[k].ok) b.classList.add("right"); else if (k === j) b.classList.add("wrong"); });
     if (ok) { g.sc++; g.combo++; g.pts += 10 + Math.round(10 * Math.max(0, 1 - (Date.now() - g.t0) / g.dur)) + (g.combo >= 3 ? 5 : 0); } else g.combo = 0;
     tone(ok); g.log.push({ x: q.x, ok: ok });
-    $("#s6Fb").innerHTML = '<div class="expl"><b>' + (ok ? "Chính xác! " : j < 0 ? "Hết giờ. " : "Chưa đúng. ") + '</b>' + esc(w.w) + ' (' + esc(w.p) + ') — ' + esc(w.v) + '</div>';
+    $("#s6Fb").innerHTML = '<div class="expl s6-fbx">' + pic(q.x, "s6-fim") + '<span><b>' + (ok ? "Chính xác! " : j < 0 ? "Hết giờ. " : "Chưa đúng. ") + '</b>' + esc(w.w) + ' (' + esc(w.p) + ') — ' + esc(w.v) + '</span></div>';
     if (q.k !== "listen") play(wordUri(q.x));
     setTimeout(function () { if (G !== g) return; g.lock = 0; g.i++; show(); }, ok ? 1300 : 2600);
   }
@@ -1993,7 +2008,7 @@ window.AZT_ROADMAP = {
     var box = $("#s6G");
     box.innerHTML = '<div class="trial-res"><div class="big">' + g.sc + '/' + n + '</div><p>' + g.pts + ' điểm' + (bad.length ? " · " + bad.length + " từ cần ôn lại (đã thêm vào danh sách từ hay sai)" : " · đúng hết, tuyệt vời!") + '</p>' +
       (bad.length ? '<button class="btn btn-red" id="s6Retry">Chơi lại các câu sai</button> ' : "") + '<button class="btn btn-glass" id="s6Again">Lượt mới</button> <a class="btn btn-glass" href="#tu-vung/600">30 ngày</a></div>' +
-      '<div class="s6-list">' + g.log.map(function (l) { var w = l.x.w; return '<div class="' + (l.ok ? "ok" : "no") + '"><button class="spk" data-gl="' + l.x.n + '-' + l.x.i + '" aria-label="Nghe">' + SPK + '</button><b>' + esc(w.w) + '</b> <i>/' + esc(w.i) + '/</i> — ' + esc(w.v) + '<span>' + (l.ok ? "✓" : "✗") + '</span></div>'; }).join("") + '</div>';
+      '<div class="s6-list">' + g.log.map(function (l) { var w = l.x.w; return '<div class="' + (l.ok ? "ok" : "no") + '"><button class="spk" data-gl="' + l.x.n + '-' + l.x.i + '" aria-label="Nghe">' + SPK + '</button>' + pic(l.x, "s6-lim") + '<b>' + esc(w.w) + '</b> <i>/' + esc(w.i) + '/</i> — ' + esc(w.v) + '<span>' + (l.ok ? "✓" : "✗") + '</span></div>'; }).join("") + '</div>';
     $$("[data-gl]", box).forEach(function (b) { b.onclick = function () { var p = b.getAttribute("data-gl").split("-"); play(wordUri({ n: +p[0], i: +p[1] })); }; });
     if ($("#s6Retry")) $("#s6Retry").onclick = function () { var P = bad.map(function (l) { return l.x; }); G = null; run(g.scope, P, pool(g.scope).length >= 8 ? pool(g.scope) : pool("all")); };
     $("#s6Again").onclick = function () { G = null; start(String(g.scope)); };
@@ -2011,11 +2026,25 @@ window.AZT_ROADMAP = {
     ".s6-day:hover{border-color:var(--teal)}.s6-day .n{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}.s6-day b{font-size:14.5px;line-height:1.3}.s6-day .r{font-size:12.5px;color:var(--ink-3);margin-top:auto}",
     ".s6-day.ok{background:var(--ok-soft);border-color:#BFE3CB}.s6-day.ok .r{color:var(--ok);font-weight:700}.s6-day.try .r{color:var(--warn);font-weight:700}.s6-day.cur{box-shadow:0 0 0 2px var(--teal)}",
     ".s6-pl{margin-bottom:14px}.s6-pl>span{color:var(--ink-3);font-size:13.5px;margin-left:8px}.s6-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.s6-pl .on{background:var(--navy);color:#fff;border-color:var(--navy)}.s6-hint{font-size:12.5px;color:var(--ink-3);margin-top:8px}",
-    ".s6c{position:relative;transition:box-shadow .2s,border-color .2s}.s6c.now{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-glow)}.s6-no{font-size:12px;font-weight:800;color:var(--ink-3)}",
-    ".s6-co{font-size:13px;color:var(--ink-2);font-style:italic;margin:-4px 0 8px}.s6-f,.s6-t{font-size:12.5px;color:var(--ink-3);margin-top:6px}.s6-t{color:var(--teal-d)}",
-    ".s6-ex{border:0;background:var(--bg-2);border-radius:6px;width:24px;height:24px;display:inline-grid;place-items:center;vertical-align:-6px;margin-right:6px;color:var(--ink-2)}.s6-ex svg{width:14px;height:14px}",
-    ".s6-k{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3);margin-top:8px;cursor:pointer}",
-    ".s6-cards.hide-m .s6-co,.s6-cards.hide-m .s6-f{filter:blur(6px)}.s6-cards.hide-m .wc:hover .s6-co,.s6-cards.hide-m .wc:hover .s6-f{filter:none}",
+    ".s6-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:20px}",
+    ".s6c{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:16px;padding:16px 16px 12px;transition:box-shadow .2s,border-color .2s;display:flex;flex-direction:column;gap:9px}",
+    ".s6c.now{border-color:var(--red);box-shadow:0 0 0 3px rgba(215,25,45,.18)}",
+    ".s6-hd{display:flex;gap:12px;align-items:flex-start}.s6-ttl{flex:1;min-width:0}",
+    ".s6-l1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.s6-no{font:700 20px/1 'Playfair Display',serif;color:var(--teal)}",
+    ".s6-w{font-size:23px;line-height:1.15;color:var(--navy);font-weight:800;letter-spacing:-.01em}.s6-pos{font-size:12.5px;font-style:italic;font-weight:700;color:#fff;background:var(--navy-3);border-radius:6px;padding:1px 7px}",
+    ".s6-l2{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}.s6-ipa{white-space:nowrap;font-family:'Charis SIL','Doulos SIL','Lucida Grande',serif;font-size:15px;color:var(--ink-2)}.s6-l2 .spk{margin:0;width:28px;height:28px;background:var(--teal-soft);color:var(--teal-d)}",
+    ".s6-ets{margin-left:auto;flex:none;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--teal-d);background:var(--teal-soft);border:1px solid #EBDDB8;border-radius:999px;padding:3px 9px;white-space:nowrap}.s6-ets.hot{color:#fff;background:linear-gradient(90deg,var(--red),#E8553A);border-color:transparent}",
+    ".s6-vn{font-size:17px;font-weight:800;color:var(--red);line-height:1.35}",
+    ".s6-lb{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--navy);border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:1px}.s6-lb2{background:var(--ink-3)}.s6-lb3{background:var(--teal)}",
+    ".s6-co{font-size:14px;color:var(--ink-2);line-height:1.5}.s6-co b,.s6-f b{color:var(--navy)}",
+    ".s6-exb{display:flex;gap:8px;align-items:flex-start;background:#F6F8FB;border-left:3px solid var(--navy);border-radius:0 10px 10px 0;padding:9px 10px}",
+    ".s6-en{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.45;color:var(--ink)}.s6-en em{font-style:normal;font-weight:800;color:var(--navy);background:linear-gradient(transparent 62%,var(--teal-glow) 62%);padding:0 1px}",
+    ".s6-vi{font-size:13.5px;color:var(--ink-3);margin-top:3px}",
+    ".s6-ex{border:0;background:#fff;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;flex:none;color:var(--navy);box-shadow:0 1px 2px rgba(11,20,36,.12)}.s6-ex svg{width:15px;height:15px}",
+    ".s6-f{font-size:13.5px;color:var(--ink-2)}",
+    ".s6-t{font-size:13.5px;line-height:1.5;color:var(--ink);background:var(--teal-soft);border-radius:10px;padding:8px 10px}.s6-t b{color:var(--red)}",
+    ".s6-k{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-3);margin-top:auto;padding-top:4px;cursor:pointer}",
+    ".s6-cards.hide-m .s6-vn,.s6-cards.hide-m .s6-vi{filter:blur(7px);transition:filter .2s}.s6-cards.hide-m .s6c:hover .s6-vn,.s6-cards.hide-m .s6c:hover .s6-vi{filter:none}",
     ".s6-sec{margin-bottom:14px}.s6-sec h3{font-size:18px;margin:0 0 12px}.s6-sec h3 small{font-weight:500;color:var(--ink-3);font-size:13px;margin-left:6px}",
     ".s6-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;border:1px solid transparent;margin-bottom:4px;line-height:1.9}",
     ".s6-row b{min-width:150px}.s6-row select{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;font:inherit;font-size:14.5px;background:#fff}",
@@ -2031,6 +2060,9 @@ window.AZT_ROADMAP = {
     ".s6-ask{text-align:center;color:var(--ink-2);margin:0 0 14px}.s6-cl+.s6-ask{text-align:left;font-size:13.5px;color:var(--ink-3)}",
     ".s6-play{width:76px;height:76px;border-radius:50%;border:0;background:var(--navy);color:var(--teal-glow);display:inline-grid;place-items:center;cursor:pointer}.s6-play svg{width:34px;height:34px}",
     ".s6-list{margin-top:14px;display:grid;gap:6px}.s6-list div{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px}.s6-list .spk{margin:0}.s6-list span{margin-left:auto;font-weight:800}.s6-list .ok span{color:var(--ok)}.s6-list .no{border-color:#F6C9CE}.s6-list .no span{color:var(--red)}",
+    ".s6-pic{width:64px;height:64px;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff,var(--teal-soft));border:1px solid #EFE4CB;border-radius:16px}.s6-pic img{width:52px;height:52px;object-fit:contain}.s6-em{font-size:36px;line-height:1}",
+    ".s6-gim{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 6px}.s6-gim.s6-em{font-size:90px;text-align:center}.s6-gim.s6-sm{width:72px;height:72px}.s6-gim.s6-sm.s6-em{font-size:56px}",
+    ".s6-fbx{display:flex;gap:12px;align-items:center}.s6-fim{width:44px;height:44px;object-fit:contain;flex:none}.s6-fim.s6-em{font-size:34px}.s6-lim{width:28px;height:28px;object-fit:contain;flex:none}.s6-lim.s6-em{font-size:22px}",
     "@media(max-width:600px){.s6-row b{min-width:0;width:100%}.s6-row select{min-width:0;width:100%}.s6-fix{margin-left:0}}"
   ].join("\n");
   function css() { if (!document.getElementById("s6Css")) { var s = document.createElement("style"); s.id = "s6Css"; s.textContent = CSS; document.head.appendChild(s); } }
@@ -2437,7 +2469,7 @@ function exHtml(ex, k){
     '<div class="opts' + (ex.options.join("").length > 90 ? " one" : "") + '">' + ex.options.map(function(o, j){ return '<button class="opt" data-ex="' + id + '" data-o="' + j + '"><span class="l">' + "ABCD"[j] + '</span>' + esc(o) + '</button>'; }).join("") + '</div><div class="ex-res"></div></div>';
 }
 var EXMAP = {}, RX = null;
-function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612181017"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
+function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612181037"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
 function rxHtml(ex, k){
   var id = "rx-" + k, h = '<div class="q rq" id="' + id + '"><div class="q-h"><span class="src">Đề thật · ' + esc(ex.src) + '</span>' + (ex.group ? '<span>' + esc(ex.group) + '</span>' : "") + '</div>';
   if(ex.passages) h += ex.passages.map(function(p){ var t = esc(p.text).replace(/\{\{(\d+)\}\}/g, function(_, n){ return '<span class="bl' + (+n === ex.blank ? " me" : "") + '">(' + n + ')</span>'; }); return '<div class="pas">' + (p.title ? "<h4>" + esc(p.title) + "</h4>" : "") + t + '</div>'; }).join("");
@@ -2513,7 +2545,7 @@ function vocab(cb, silent){
   if(!silent){ view.innerHTML = '<div class="vh"><div class="wrap"><h1>Từ vựng TOEIC căn bản</h1><p>Đang tải kho từ…</p></div></div>'; document.body.classList.add("in-view"); }
   if(VWAIT){ VWAIT.push(cb); return; }
   VWAIT = [cb];
-  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612181017";
+  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612181037";
   sc.onload = function(){ VOC = window.AZT_VOCAB; build(); var w = VWAIT; VWAIT = null; w.forEach(function(f){ f(VOC); }); };
   sc.onerror = function(){ VWAIT = null; var p = view.querySelector(".vh p"); if(p) p.textContent = "Chưa tải được kho từ. Bạn tải lại trang nhé."; };
   document.body.appendChild(sc);
@@ -2680,7 +2712,7 @@ var TDATA = {};
 function loadTests(ids, cb){
   var need = ids.filter(function(id){ return !(window.AZ_TOEIC_DATA || {})[id]; }), left = need.length;
   if(!left) return cb();
-  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612181017"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
+  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612181037"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
 }
 function renderWrong(){
   if(!AZT.session()) return renderAuth("dang-nhap", "#so-cau-sai");
