@@ -1728,7 +1728,7 @@ window.AZT_ROADMAP = {
   };
 })();
 </script>
-<script>window.AZT600_V="202612181052";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
+<script>window.AZT600_V="202612190813";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
    Dữ liệu chữ: sach600.js (window.AZT600, sinh bởi "AZ TOEIC 600 Vocabulary/tools/web_export.py").
    Audio: sach600/dNN.json (w từ · e câu ví dụ · c cụm hay gặp · d câu bài D) và sach600/dNN-w.json (chỉ từ, cho game).
    Đường dẫn: #tu-vung/600 · #tu-vung/600-N (học + bài tập ngày N) · #tu-vung/600-N:bai-tap · #tu-vung/600-on[:N|:all|:sai]
@@ -1774,6 +1774,7 @@ window.AZT_ROADMAP = {
   }
 
   /* ---------- âm thanh ---------- */
+  var KID = 0;
   function au() { if (!AU) { AU = new Audio(); AU.preload = "auto"; } return AU; }
   function play(uri, done) {
     var a = au(); a.onended = null; a.onerror = null;
@@ -1781,7 +1782,7 @@ window.AZT_ROADMAP = {
     a.src = uri; a.onended = function () { if (done) done(); }; a.onerror = function () { if (done) done(); };
     var p = a.play(); if (p && p.catch) p.catch(function () { if (done) done(); });
   }
-  function stopAudio() { if (PL) { PL.stop = 1; clearTimeout(PL.t); PL = null; } if (AU) { AU.onended = null; try { AU.pause(); } catch (e) {} } $$(".s6-pl .on").forEach(function (b) { b.classList.remove("on"); }); $$(".s6c.now").forEach(function (c) { c.classList.remove("now"); }); }
+  function stopAudio() { KID++; if (PL) { PL.stop = 1; clearTimeout(PL.t); PL = null; } if (AU) { AU.onended = null; try { AU.pause(); } catch (e) {} } $$(".s6-pl .on").forEach(function (b) { b.classList.remove("on"); }); $$(".s6c.now").forEach(function (c) { c.classList.remove("now"); }); }
   function tone(ok) {
     try {
       if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
@@ -1886,13 +1887,28 @@ window.AZT_ROADMAP = {
     return { tg: tg, r: best || tg.map(function () { return false; }) };
   }
   var REC = null;
-  function listen(cb) {   // cb(alts[]|null, lỗi)
+  function listen(cb, part) {   // cb(alts[]|null, lỗi); part(chữ nghe được tới đâu)
     try { if (REC) REC.abort(); } catch (e) {}
-    var r = REC = new SR(), got = false; r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
-    r.onresult = function (e) { got = true; var a = []; for (var i = 0; i < e.results[0].length; i++) a.push(e.results[0][i].transcript); cb(a); };
+    var r = REC = new SR(), got = false; r.lang = "en-US"; r.interimResults = !!part; r.maxAlternatives = 5; r.continuous = false;
+    r.onresult = function (e) { if (!e.results[0].isFinal) { if (part) part(e.results[0][0].transcript); return; } got = true; var a = []; for (var i = 0; i < e.results[0].length; i++) a.push(e.results[0][i].transcript); cb(a); };
     r.onerror = function (e) { if (got) return; got = true; cb(null, e.error || "err"); };
     r.onend = function () { if (!got) { got = true; cb([], "silence"); } REC = null; };
     try { r.start(); } catch (e) { got = true; cb(null, "err"); }
+  }
+  // Chữ chạy theo giọng: chia câu thành từng chữ, giọng đọc tới đâu chữ sáng tới đó
+  function kHtml(t) { var inn = false; return String(t).split(/\s+/).filter(Boolean).map(function (tk) { if (tk.indexOf("[[") >= 0) inn = true; var c = inn; if (tk.indexOf("]]") >= 0) inn = false; return '<span class="k' + (c ? " hw" : "") + '">' + esc(tk.replace(/\[\[|\]\]/g, "")) + '</span>'; }).join(" "); }
+  function karaoke(el, uri, done) {
+    var id = ++KID, a = au(), ks = el ? [].slice.call(el.querySelectorAll(".k")) : [];
+    ks.forEach(function (k) { k.classList.remove("on", "said", "g", "r"); });
+    var wt = ks.map(function (k) { var t = k.textContent; return t.length + 2 + (/[.,!?;:]$/.test(t) ? 4 : 0); }), tot = wt.reduce(function (x, y) { return x + y; }, 0) || 1;
+    if (el) el.classList.add("live");
+    play(uri, function () { if (id !== KID) return; ks.forEach(function (k) { k.classList.add("on"); }); if (el) el.classList.remove("live"); if (done) done(); });
+    (function tick() {
+      if (id !== KID) { if (el) el.classList.remove("live"); return; }
+      var d = a.duration;
+      if (d && isFinite(d)) { var pr = (a.currentTime - 0.15) / Math.max(0.3, d - 0.5), acc = 0; ks.forEach(function (k, j) { if (acc / tot <= pr) k.classList.add("on"); acc += wt[j]; }); }
+      if (!a.ended) requestAnimationFrame(tick);
+    })();
   }
   function recordSelf(cb) {   // trình duyệt không có máy nghe chấm: ghi âm 3 giây để tự nghe lại
     if (!navigator.mediaDevices || !window.MediaRecorder) return cb(null);
@@ -1913,18 +1929,25 @@ window.AZT_ROADMAP = {
       var w = d.words[i], sent = mode === "s";
       box.innerHTML = '<div class="s6-seg"><button class="' + (sent ? "" : "on") + '" data-m="w">Đọc từ</button><button class="' + (sent ? "on" : "") + '" data-m="s">Đọc câu ví dụ</button></div>' + dots() +
         '<div class="card s6-say"><div class="s6-sayn">' + (sent ? "Câu " : "Từ ") + (i + 1) + '/20</div>' + (pk.i && pk.i[i] ? '<img class="s6-gim" src="' + pk.i[i] + '" alt="">' : '<div class="s6-gim s6-em">' + esc(w.e) + '</div>') +
-        (sent ? '<div class="s6-sayt s6-en">' + hl(w.x) + '</div><div class="s6-vi">' + esc(w.xv) + '</div>'
-              : '<div class="s6-sayw">' + esc(w.w) + '</div><span class="s6-ipa">/' + esc(w.i) + '/</span><div class="s6-vn">' + esc(w.v) + '</div>') +
+        (sent ? '' : '<div class="s6-sayw" id="s6SW">' + esc(w.w) + '</div><span class="s6-ipa">/' + esc(w.i) + '/</span><div class="s6-vn">' + esc(w.v) + '</div>') +
+        '<div class="s6-kara' + (sent ? " big" : "") + '"><div class="s6-kl">' + (sent ? "Đọc theo câu" : "Nghe từ trong câu") + '</div><div class="s6-kt" id="s6K">' + kHtml(w.x) + '</div><div class="s6-vi">' + esc(w.xv) + '</div></div>' +
         '<div class="s6-sayb"><button class="btn btn-ghost" id="s6SHear">' + SPK.replace("<svg", '<svg width="18" height="18"') + ' Nghe mẫu</button><button class="btn btn-red s6-mic" id="s6SMic">🎤 Bấm rồi đọc to</button></div>' +
         '<div id="s6SRes" class="s6-sres"></div><div class="s6-sayf"><button class="btn btn-ghost btn-sm" id="s6SPrev"' + (i ? "" : " disabled") + '>‹ Trước</button><button class="btn btn-ghost btn-sm" id="s6SSkip">Bỏ qua ›</button></div></div>' +
         (SR ? "" : '<p class="note" style="max-width:560px;margin:12px auto 0">Trình duyệt này chưa có máy nghe chấm (hay gặp khi mở trong Zalo/Facebook). Bạn vẫn luyện được: bấm micro, đọc trong 3 giây, rồi nghe lại giọng mình so với giọng mẫu. Muốn máy chấm, mở link bằng Chrome hoặc Safari.</p>');
       $$("[data-m]", box).forEach(function (b) { b.onclick = function () { mode = b.getAttribute("data-m"); res = res.map(function () { return 0; }); i = 0; again = false; show(); }; });
       var u = sent ? pk.e[i] : pk.w[i];
-      $("#s6SHear").onclick = function () { play(u); };
+      var hear = function () {
+        stopAudio(); var K = $("#s6K");
+        if (sent) return karaoke(K, pk.e[i]);
+        var W = $("#s6SW"), id = KID; W.classList.remove("sing", "said"); void W.offsetWidth; W.classList.add("sing");
+        $$(".k", K).forEach(function (k) { k.classList.remove("on", "said", "g", "r"); });
+        play(pk.w[i], function () { if (id !== KID) return; setTimeout(function () { if (id === KID) karaoke(K, pk.e[i]); }, 450); });
+      };
+      $("#s6SHear").onclick = hear;
       $("#s6SPrev").onclick = function () { i = Math.max(0, i - 1); again = false; show(); };
       $("#s6SSkip").onclick = function () { if (!res[i]) res[i] = -1; i++; show(); };
       $("#s6SMic").onclick = function () { mic(w, sent, u); };
-      play(u);
+      hear();
     }
     function mic(w, sent, u) {
       var b = $("#s6SMic"), out = $("#s6SRes"); stopAudio();
@@ -1937,6 +1960,9 @@ window.AZT_ROADMAP = {
         var me = new Audio(url); $("#s6Me").onclick = function () { me.play(); }; $("#s6Mo").onclick = function () { play(u); }; $("#s6Ok").onclick = function () { pass(); };
         setTimeout(function () { me.play(); }, 200);
       });
+      var K = $("#s6K"), W = $("#s6SW");
+      if (K) $$(".k", K).forEach(function (k) { k.classList.remove("on", "said", "g", "r"); });
+      if (W) W.classList.remove("sing", "said");
       listen(function (alts, err) {
         reset();
         if (!alts) { out.innerHTML = '<div class="s6-bad">' + (/not-allowed/.test(err) ? "Trang chưa được dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ web → cho phép Micro, rồi thử lại." : "Máy chưa nghe được. Bạn thử lại, nói to và rõ hơn nhé.") + '</div>'; return; }
@@ -1947,9 +1973,14 @@ window.AZT_ROADMAP = {
         } else {
           var sc = scoreSent(alts, w.x), k = sc.r.filter(Boolean).length, pct = Math.round(k / sc.tg.length * 100);
           var line = sc.tg.map(function (t, j) { return '<span class="' + (sc.r[j] ? "g" : "r") + '">' + esc(t) + '</span>'; }).join(" ");
+          if (K) { var kk = $$(".k", K); if (kk.length === sc.tg.length) kk.forEach(function (k, j) { k.classList.remove("said"); k.classList.add(sc.r[j] ? "g" : "r"); }); }
           if (pct >= 70) return pass(line);
           tone(false); out.innerHTML = '<div class="s6-bad">Đúng ' + k + '/' + sc.tg.length + ' từ: <span class="s6-line">' + line + '</span><br>Từ đỏ là máy chưa nghe rõ — nghe mẫu rồi đọc lại.</div>';
         }
+      }, function (t) {   // đọc tới đâu sáng tới đó
+        if (sent && K) { var h = toks(t); $$(".k", K).forEach(function (k) { var x = toks(k.textContent)[0]; if (x && (h.indexOf(x) >= 0 || h.some(function (y) { return near(y, x); }))) k.classList.add("said"); }); }
+        else if (W && okWord([t], w.w)) W.classList.add("said");
+        b.textContent = "🎙️ " + t;
       });
     }
     function pass(line) {
@@ -2177,6 +2208,11 @@ window.AZT_ROADMAP = {
     ".s6-sres{min-height:30px;margin-top:8px}.s6-good{color:var(--ok);font-weight:800;font-size:17px}.s6-bad{color:var(--ink-2);font-size:14.5px;background:var(--red-soft);border-radius:10px;padding:10px 12px}",
     ".s6-line .g{color:var(--ok);font-weight:700}.s6-line .r{color:var(--red);font-weight:700;text-decoration:underline}.s6-self{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}",
     ".s6-sayf{display:flex;justify-content:space-between;margin-top:14px}",
+    ".s6-kara{margin:16px auto 0;padding:14px 16px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);text-align:left;max-width:500px}.s6-kl{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}",
+    ".s6-kt{font-family:'Source Serif 4',Georgia,serif;font-size:20px;line-height:1.55}.s6-kara.big .s6-kt{font-size:24px}.s6-kara .s6-vi{margin-top:6px}",
+    ".s6-kt .k{color:#A7AEBB;transition:color .15s,background .15s;border-radius:5px;padding:0 2px}.s6-kt .k.hw{font-weight:700}.s6-kt .k.on{color:var(--navy)}.s6-kt .k.on.hw{color:var(--red)}",
+    ".s6-kt.live .k.on:not(:has(~ .k.on)){background:#FFF1C2}.s6-kt .k.said{color:var(--ok);background:#E3F6EA}.s6-kt .k.g{color:var(--ok)}.s6-kt .k.r{color:var(--red);text-decoration:underline}",
+    ".s6-sayw.sing{background:linear-gradient(90deg,var(--red) 50%,var(--navy) 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s6sw .9s linear forwards}@keyframes s6sw{to{background-position:0 0}}.s6-sayw.said{color:var(--ok)}",
     "@media(max-width:600px){.s6-row b{min-width:0;width:100%}.s6-row select{min-width:0;width:100%}.s6-fix{margin-left:0}}"
   ].join("\n");
   function css() { if (!document.getElementById("s6Css")) { var s = document.createElement("style"); s.id = "s6Css"; s.textContent = CSS; document.head.appendChild(s); } }
@@ -2583,7 +2619,7 @@ function exHtml(ex, k){
     '<div class="opts' + (ex.options.join("").length > 90 ? " one" : "") + '">' + ex.options.map(function(o, j){ return '<button class="opt" data-ex="' + id + '" data-o="' + j + '"><span class="l">' + "ABCD"[j] + '</span>' + esc(o) + '</button>'; }).join("") + '</div><div class="ex-res"></div></div>';
 }
 var EXMAP = {}, RX = null;
-function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612181052"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
+function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612190813"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
 function rxHtml(ex, k){
   var id = "rx-" + k, h = '<div class="q rq" id="' + id + '"><div class="q-h"><span class="src">Đề thật · ' + esc(ex.src) + '</span>' + (ex.group ? '<span>' + esc(ex.group) + '</span>' : "") + '</div>';
   if(ex.passages) h += ex.passages.map(function(p){ var t = esc(p.text).replace(/\{\{(\d+)\}\}/g, function(_, n){ return '<span class="bl' + (+n === ex.blank ? " me" : "") + '">(' + n + ')</span>'; }); return '<div class="pas">' + (p.title ? "<h4>" + esc(p.title) + "</h4>" : "") + t + '</div>'; }).join("");
@@ -2659,7 +2695,7 @@ function vocab(cb, silent){
   if(!silent){ view.innerHTML = '<div class="vh"><div class="wrap"><h1>Từ vựng TOEIC căn bản</h1><p>Đang tải kho từ…</p></div></div>'; document.body.classList.add("in-view"); }
   if(VWAIT){ VWAIT.push(cb); return; }
   VWAIT = [cb];
-  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612181052";
+  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612190813";
   sc.onload = function(){ VOC = window.AZT_VOCAB; build(); var w = VWAIT; VWAIT = null; w.forEach(function(f){ f(VOC); }); };
   sc.onerror = function(){ VWAIT = null; var p = view.querySelector(".vh p"); if(p) p.textContent = "Chưa tải được kho từ. Bạn tải lại trang nhé."; };
   document.body.appendChild(sc);
@@ -2826,7 +2862,7 @@ var TDATA = {};
 function loadTests(ids, cb){
   var need = ids.filter(function(id){ return !(window.AZ_TOEIC_DATA || {})[id]; }), left = need.length;
   if(!left) return cb();
-  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612181052"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
+  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612190813"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
 }
 function renderWrong(){
   if(!AZT.session()) return renderAuth("dang-nhap", "#so-cau-sai");
