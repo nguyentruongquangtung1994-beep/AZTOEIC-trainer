@@ -361,27 +361,27 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   <div id="app"></div>
 </div>
 
-<script src="ets2026-test1.js?v=202612221940"></script>
-<script src="ets2026-test2.js?v=202612221940"></script>
-<script src="ets2026-test3.js?v=202612221940"></script>
-<script src="ets2026-test4.js?v=202612221940"></script>
-<script src="ets2026-test5.js?v=202612221940"></script>
-<script src="ets2027-test1.js?v=202612221940"></script>
-<script src="ets2027-test2.js?v=202612221940"></script>
-<script src="ets2027-test3.js?v=202612221940"></script>
-<script src="ets2027-test4.js?v=202612221940"></script>
-<script src="ets2027-test5.js?v=202612221940"></script>
-<script src="ets2023-test1.js?v=202612221940"></script>
-<script src="ets2023-test2.js?v=202612221940"></script>
-<script src="ets2023-test3.js?v=202612221940"></script>
-<script src="ets2023-test4.js?v=202612221940"></script>
-<script src="ets2023-test5.js?v=202612221940"></script>
-<script src="ets2024-test1.js?v=202612221940"></script>
-<script src="ets2024-test2.js?v=202612221940"></script>
-<script src="ets2024-test3.js?v=202612221940"></script>
-<script src="ets2024-test4.js?v=202612221940"></script>
-<script src="ets2024-test5.js?v=202612221940"></script>
-<script src="mini30.js?v=202612221940"></script>
+<script src="ets2026-test1.js?v=202612221954"></script>
+<script src="ets2026-test2.js?v=202612221954"></script>
+<script src="ets2026-test3.js?v=202612221954"></script>
+<script src="ets2026-test4.js?v=202612221954"></script>
+<script src="ets2026-test5.js?v=202612221954"></script>
+<script src="ets2027-test1.js?v=202612221954"></script>
+<script src="ets2027-test2.js?v=202612221954"></script>
+<script src="ets2027-test3.js?v=202612221954"></script>
+<script src="ets2027-test4.js?v=202612221954"></script>
+<script src="ets2027-test5.js?v=202612221954"></script>
+<script src="ets2023-test1.js?v=202612221954"></script>
+<script src="ets2023-test2.js?v=202612221954"></script>
+<script src="ets2023-test3.js?v=202612221954"></script>
+<script src="ets2023-test4.js?v=202612221954"></script>
+<script src="ets2023-test5.js?v=202612221954"></script>
+<script src="ets2024-test1.js?v=202612221954"></script>
+<script src="ets2024-test2.js?v=202612221954"></script>
+<script src="ets2024-test3.js?v=202612221954"></script>
+<script src="ets2024-test4.js?v=202612221954"></script>
+<script src="ets2024-test5.js?v=202612221954"></script>
+<script src="mini30.js?v=202612221954"></script>
 <script type="text/azt" id="aztMain">
 (function(){
   "use strict";
@@ -1510,6 +1510,8 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
           (ok ? '<span style="color:var(--green);font-weight:700;">✓ Đúng (' + esc(correct || "") + ')</span>' :
                 '<span style="color:var(--red-ink);font-weight:700;">✗ Bạn chọn: ' + esc(user || "(bỏ trống)") + ' — Đáp án đúng: ' + esc(correct || "?") + '</span>') +
           '</p>';
+        var ex = d.explain && d.explain[x.num];
+        if(ex) row.innerHTML += '<p class="q-text" lang="en" style="margin:8px 0 6px">' + esc(x.item.text) + '</p><p style="margin:0;font-size:14.5px"><b>' + esc(correct + ". " + x.item.options["ABCD".indexOf(correct)]) + '</b> · ' + esc(ex[2]) + '</p><p style="margin:4px 0 0;font-size:14px;color:#5B6472">' + esc(ex[1]) + '</p>';
         reviewPanel.appendChild(row);
       });
     });
@@ -1605,7 +1607,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   if (API.indexOf("__") >= 0) API = "";
   var ROOT = window.AZT_ROOT || "./";          // đường dẫn tới trang cổng (index.html)
   var SKEY = "azt_s", PKEY = "azt_prog_ts", QKEY = "azt_xpq";
-  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan|azt_600)$/;
+  var TRACK = /^(az_toeic_trainer_v1|az_toeicgrammar_progress|az_toeicgrammar_p7|az-ets23-t\d|azt_vocab|azt_vocab_d|azt_method|azt_trial|azt_plan|azt_600|azt_e27)$/;
   var _set = Storage.prototype.setItem, timer = null, pushing = false, flushing = false;
 
   function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
