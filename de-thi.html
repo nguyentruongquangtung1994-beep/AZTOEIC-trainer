@@ -345,6 +345,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
 .psg table{border-collapse:collapse;margin:0 0 12px;font-size:14.5px}.psg table.mail{width:100%}
 .psg td,.psg th{border:1px solid #CFC8B8;padding:6px 10px;text-align:left;vertical-align:top}.psg th{background:#FAF4E6;color:#0B1424}
 .psg table.plain td{border:0;padding:2px 18px 2px 0}.psg .bl{color:#D7192D;font-weight:700;white-space:nowrap}
+.p5ex{margin-top:8px;background:#FBF7EC;border-radius:10px;padding:11px 14px;font-size:14.5px;line-height:1.6}.p5ex p{margin:0}.p5ex p+p{margin-top:4px;color:#5B6472}
 @media (max-width:560px){.psg{padding:14px 12px;font-size:14.5px}.psg td,.psg th{padding:5px 7px}}
 </style></head>
 <body>
@@ -361,27 +362,27 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   <div id="app"></div>
 </div>
 
-<script src="ets2026-test1.js?v=202612221954"></script>
-<script src="ets2026-test2.js?v=202612221954"></script>
-<script src="ets2026-test3.js?v=202612221954"></script>
-<script src="ets2026-test4.js?v=202612221954"></script>
-<script src="ets2026-test5.js?v=202612221954"></script>
-<script src="ets2027-test1.js?v=202612221954"></script>
-<script src="ets2027-test2.js?v=202612221954"></script>
-<script src="ets2027-test3.js?v=202612221954"></script>
-<script src="ets2027-test4.js?v=202612221954"></script>
-<script src="ets2027-test5.js?v=202612221954"></script>
-<script src="ets2023-test1.js?v=202612221954"></script>
-<script src="ets2023-test2.js?v=202612221954"></script>
-<script src="ets2023-test3.js?v=202612221954"></script>
-<script src="ets2023-test4.js?v=202612221954"></script>
-<script src="ets2023-test5.js?v=202612221954"></script>
-<script src="ets2024-test1.js?v=202612221954"></script>
-<script src="ets2024-test2.js?v=202612221954"></script>
-<script src="ets2024-test3.js?v=202612221954"></script>
-<script src="ets2024-test4.js?v=202612221954"></script>
-<script src="ets2024-test5.js?v=202612221954"></script>
-<script src="mini30.js?v=202612221954"></script>
+<script src="ets2026-test1.js?v=202612231259"></script>
+<script src="ets2026-test2.js?v=202612231259"></script>
+<script src="ets2026-test3.js?v=202612231259"></script>
+<script src="ets2026-test4.js?v=202612231259"></script>
+<script src="ets2026-test5.js?v=202612231259"></script>
+<script src="ets2027-test1.js?v=202612231259"></script>
+<script src="ets2027-test2.js?v=202612231259"></script>
+<script src="ets2027-test3.js?v=202612231259"></script>
+<script src="ets2027-test4.js?v=202612231259"></script>
+<script src="ets2027-test5.js?v=202612231259"></script>
+<script src="ets2023-test1.js?v=202612231259"></script>
+<script src="ets2023-test2.js?v=202612231259"></script>
+<script src="ets2023-test3.js?v=202612231259"></script>
+<script src="ets2023-test4.js?v=202612231259"></script>
+<script src="ets2023-test5.js?v=202612231259"></script>
+<script src="ets2024-test1.js?v=202612231259"></script>
+<script src="ets2024-test2.js?v=202612231259"></script>
+<script src="ets2024-test3.js?v=202612231259"></script>
+<script src="ets2024-test4.js?v=202612231259"></script>
+<script src="ets2024-test5.js?v=202612231259"></script>
+<script src="mini30.js?v=202612231259"></script>
 <script type="text/azt" id="aztMain">
 (function(){
   "use strict";
@@ -482,6 +483,18 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
   }
   function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }catch(e){} }
   var STATE = loadState();
+  (function(){
+    try{
+      var o = JSON.parse(localStorage.getItem("azt_e27") || "{}"), hit = false;
+      Object.keys(o).forEach(function(n){ [[5,101,130],[6,131,146],[7,147,200]].forEach(function(p){
+        var k = "ets2027-test" + n + "-p" + p[0], m = {}, i, c;
+        for(i = p[1]; i <= p[2]; i++){ c = String(o[n]).charAt(i - 101); if(/[A-D]/.test(c)) m[i] = c; }
+        if(Object.keys(m).length && !STATE.attempts[k]){ STATE.attempts[k] = {inProgress: m}; hit = true; }
+      }); });
+      if(hit) saveState();
+      if(Object.keys(o).length) localStorage.setItem("azt_e27", "{}");
+    }catch(e){}
+  })();
 
   var app = document.getElementById("app");
   var homeLink = document.getElementById("homeLink");
@@ -565,6 +578,12 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
     if(!(parts[0] === "test" && parts[2] === "take-full")){
       if(takeCtx && takeCtx.timerInterval){ clearInterval(takeCtx.timerInterval); takeCtx.timerInterval = null; }
       try{ masterAudio.pause(); }catch(e){}
+    }
+    if(parts[0] === "ets2027"){
+      try{ sessionStorage.setItem("azt_ets_open", '["ETS 2027"]'); }catch(e){}
+      setWide(false); renderHome();
+      var b27 = document.querySelector("details.ets-book[open]"); if(b27) setTimeout(function(){ window.scrollTo(0, b27.getBoundingClientRect().top + window.scrollY - 76); }, 60);
+      return;
     }
     if(parts.length === 0 || parts[0] === "home"){ setWide(false); return renderHome(); }
     if(parts[0] === "test" && parts[1] && parts[2] === "part" && parts[3]){ setWide(false); return renderPartPractice(parts[1], parts[3]); }
@@ -702,6 +721,8 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
           else if(L === user){ b.style.borderColor = "#D7192D"; b.style.background = "#FDEDEF"; }
         });
         qb.insertAdjacentHTML("beforeend", '<p style="margin:8px 0 0;font-size:13.5px;font-weight:700;color:' + (user === correct ? 'var(--green)' : '#B01322') + '">' + (user === correct ? '✓ Đúng (' + correct + ')' : '✗ ' + (user ? 'Bạn chọn ' + user : 'Bỏ trống') + ' · Đáp án đúng: ' + correct) + '</p>');
+        var ex = d.explain && d.explain[x.num];
+        if(ex) qb.insertAdjacentHTML("beforeend", '<div class="p5ex"><p>' + esc(ex[2]) + '</p><p>' + esc(ex[1]) + '</p></div>');
       });
     } else {
       var bar = el("div", "panel");
@@ -1772,7 +1793,7 @@ details.ets-book[open] .eb-chev{transform:rotate(180deg)}
       var back = encodeURIComponent(location.pathname.split("/").pop() + location.hash);
       box.innerHTML = '<div class="azt-lock-card"><i>AZ</i>' + (need === "class" && s
         ? '<h2>Dành cho học viên lớp AZEnglish</h2><p>Phần này mở cho học viên đang học lớp TOEIC tại AZEnglish. Tài khoản ' + esc(s.phone || "") + ' đang ở gói Tự học. Học viên lớp: vào Khu học viên lớp và nhập mã lớp giáo viên gửi để mở ngay.</p><a class="azt-btn" href="' + ROOT + '#hoc-vien">Nhập mã lớp</a><a class="azt-link" href="' + ROOT + '">Về AZTOEIC Academy</a>'
-        : '<h2>Đăng nhập để học tiếp</h2><p>Tạo tài khoản miễn phí bằng số điện thoại để học ngữ pháp, từ vựng và giải 5 đề ETS 2026. Tiến độ được lưu, đăng nhập máy nào cũng học tiếp được.</p><a class="azt-btn" href="' + ROOT + '#dang-ky?next=' + back + '">Tạo tài khoản miễn phí</a><a class="azt-link" href="' + ROOT + '#dang-nhap?next=' + back + '">Tôi đã có tài khoản</a>') + '</div>';
+        : '<h2>Đăng nhập để học tiếp</h2><p>Tạo tài khoản miễn phí bằng số điện thoại để học ngữ pháp, từ vựng và giải đề ETS có chấm điểm. Tiến độ được lưu, đăng nhập máy nào cũng học tiếp được.</p><a class="azt-btn" href="' + ROOT + '#dang-ky?next=' + back + '">Tạo tài khoản miễn phí</a><a class="azt-link" href="' + ROOT + '#dang-nhap?next=' + back + '">Tôi đã có tài khoản</a>') + '</div>';
       document.body.appendChild(box);
       document.documentElement.classList.add("azt-locked");
       return null;
