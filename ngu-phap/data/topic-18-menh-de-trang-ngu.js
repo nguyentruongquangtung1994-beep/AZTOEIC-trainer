@@ -138,7 +138,7 @@ window.AZ_GRAMMAR_DATA['menh-de-trang-ngu'] = {
     {"q": "The report was written ------- carefully that it needed no corrections.", "choices": ["so", "such", "too", "enough"], "correct": 0, "explain": "Dịch: Báo cáo được viết cẩn thận đến mức không cần sửa gì. — so + trạng từ + that. Mẹo thêm: enough phải đứng sau trạng từ (carefully enough)."},
     {"q": "The test was easy ------- for everyone to pass.", "choices": ["enough", "too", "so", "such"], "correct": 0, "explain": "Dịch: Bài kiểm tra đủ dễ để ai cũng qua. — adj + enough + for sb + to V0. Mẹo thêm: too/so/such đứng TRƯỚC tính từ, chỉ enough đứng sau."},
     {"q": "He made ------- many mistakes that he had to rewrite the letter.", "choices": ["so", "such", "too", "very"], "correct": 0, "explain": "Dịch: Anh ấy mắc nhiều lỗi đến mức phải viết lại bức thư. — so + many + N số nhiều + that. Mẹo thêm: so many/few + đếm được; so much/little + không đếm được."},
-    {"q": "The price was ------- high for most customers.", "choices": ["too", "so", "such", "enough"], "correct": 0, "explain": "Dịch: Giá quá cao đối với hầu hết khách hàng. — too + adj (+ for sb) = quá … (đối với ai). Mẹo thêm: so high cần \"that + mệnh đề\"; enough phải đứng sau tính từ."}
+    {"q":"The price was ------- high for most customers to pay.","choices":["too","so","such","enough"],"correct":0,"explain":"Dịch: Giá quá cao để hầu hết khách hàng trả được. — too + adj (+ for sb) + to V = quá … để ai làm gì. Mẹo thêm: so high cần \"that + mệnh đề\"; enough phải đứng sau tính từ."}
    ]
   },
   {

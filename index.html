@@ -1730,7 +1730,7 @@ window.AZT_ROADMAP = {
   };
 })();
 </script>
-<script>window.AZT600_V="202612231259";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
+<script>window.AZT600_V="202612232352";window.AZT600_TP=["Văn phòng", "Tuyển dụng", "Nhân sự & công việc", "Đào tạo & phát triển", "Cuộc họp", "Hội nghị & sự kiện", "Quản lý & điều hành", "Tin doanh nghiệp", "Marketing & quảng cáo", "Bán hàng", "Mua sắm & cửa hàng", "Dịch vụ khách hàng", "Đặt hàng & giao hàng", "Tài chính & kế toán", "Ngân hàng & thanh toán", "Hợp đồng & pháp lý", "Sản xuất & nhà máy", "Sửa chữa & bảo trì", "Công nghệ & máy tính", "Sân bay & đi công tác", "Giao thông & đi lại", "Khách sạn", "Nhà hàng & ăn uống", "Sức khỏe & y tế", "Nhà ở & bất động sản", "Báo chí & truyền thông", "Giải trí & văn hóa", "Cộng đồng & môi trường", "Thư từ & liên lạc", "Từ dùng chung mọi Part"];/* AZTOEIC Academy — "600 từ TOEIC · 30 ngày" (sách AZ TOEIC 600 Vocabulary + file nghe), nằm trong mục Từ vựng.
    Dữ liệu chữ: sach600.js (window.AZT600, sinh bởi "AZ TOEIC 600 Vocabulary/tools/web_export.py").
    Audio: sach600/dNN.json (w từ · e câu ví dụ · c cụm hay gặp · d câu bài D) và sach600/dNN-w.json (chỉ từ, cho game).
    Đường dẫn: #tu-vung/600 · #tu-vung/600-N (học + bài tập ngày N) · #tu-vung/600-N:bai-tap · #tu-vung/600-on[:N|:all|:sai]
@@ -2658,7 +2658,7 @@ function exHtml(ex, k){
     '<div class="opts' + (ex.options.join("").length > 90 ? " one" : "") + '">' + ex.options.map(function(o, j){ return '<button class="opt" data-ex="' + id + '" data-o="' + j + '"><span class="l">' + "ABCD"[j] + '</span>' + esc(o) + '</button>'; }).join("") + '</div><div class="ex-res"></div></div>';
 }
 var EXMAP = {}, RX = null;
-function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612231259"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
+function loadRX(cb){ if(RX) return cb(); var sc = document.createElement("script"); sc.src = "vi-du-de-that.js?v=202612232352"; sc.onload = function(){ RX = window.AZT_EX || {}; cb(); }; sc.onerror = function(){ RX = {}; cb(); }; document.body.appendChild(sc); }
 function rxHtml(ex, k){
   var id = "rx-" + k, h = '<div class="q rq" id="' + id + '"><div class="q-h"><span class="src">Đề thật · ' + esc(ex.src) + '</span>' + (ex.group ? '<span>' + esc(ex.group) + '</span>' : "") + '</div>';
   if(ex.passages) h += ex.passages.map(function(p){ var t = esc(p.text).replace(/\{\{(\d+)\}\}/g, function(_, n){ return '<span class="bl' + (+n === ex.blank ? " me" : "") + '">(' + n + ')</span>'; }); return '<div class="pas">' + (p.title ? "<h4>" + esc(p.title) + "</h4>" : "") + t + '</div>'; }).join("");
@@ -2734,7 +2734,7 @@ function vocab(cb, silent){
   if(!silent){ view.innerHTML = '<div class="vh"><div class="wrap"><h1>Từ vựng TOEIC căn bản</h1><p>Đang tải kho từ…</p></div></div>'; document.body.classList.add("in-view"); }
   if(VWAIT){ VWAIT.push(cb); return; }
   VWAIT = [cb];
-  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612231259";
+  var sc = document.createElement("script"); sc.src = "tu-vung.js?v=202612232352";
   sc.onload = function(){ VOC = window.AZT_VOCAB; build(); var w = VWAIT; VWAIT = null; w.forEach(function(f){ f(VOC); }); };
   sc.onerror = function(){ VWAIT = null; var p = view.querySelector(".vh p"); if(p) p.textContent = "Chưa tải được kho từ. Bạn tải lại trang nhé."; };
   document.body.appendChild(sc);
@@ -2901,7 +2901,7 @@ var TDATA = {};
 function loadTests(ids, cb){
   var need = ids.filter(function(id){ return !(window.AZ_TOEIC_DATA || {})[id]; }), left = need.length;
   if(!left) return cb();
-  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612231259"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
+  need.forEach(function(id){ var sc = document.createElement("script"); sc.src = id + ".js?v=202612232352"; sc.onload = sc.onerror = function(){ if(--left === 0) cb(); }; document.body.appendChild(sc); });
 }
 function renderWrong(){
   if(!AZT.session()) return renderAuth("dang-nhap", "#so-cau-sai");
